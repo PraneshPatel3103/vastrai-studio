@@ -1,0 +1,26 @@
+# Cloudflare Workers (Free plan permits commercial use).
+# Deploy: npm run deploy   (runs opennextjs-cloudflare build + deploy)
+name = "vastrai-studio"
+main = ".open-next/worker.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
+
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+[observability]
+enabled = true
+
+# Non-secret runtime vars. Secrets (SUPABASE_SERVICE_ROLE_KEY, HF_TOKEN,
+# IP_HASH_SALT, CASHFREE_APP_ID, CASHFREE_SECRET_KEY, ADMIN_EMAILS) must be set with
+#   npx wrangler secret put <NAME>
+# NEXT_PUBLIC_* values are inlined at build time from .env / .env.production.
+[vars]
+AI_DAILY_GLOBAL_CAP = "15"
+CASHFREE_ENV = "sandbox"
+HF_SPACE_ID = "your-hf-username/fashn-vton-1.5"
+HF_SPACE_ENDPOINT = ""
+
+# Uncomment after adding your domain to Cloudflare:
+# routes = [{ pattern = "app.yourdomain.in", custom_domain = true }]

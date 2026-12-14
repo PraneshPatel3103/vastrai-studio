@@ -1,0 +1,13 @@
+node_modules
+.next
+.open-next
+.wrangler
+out
+.env
+.env.local
+.dev.vars
+*.tsbuildinfo
+next-env.d.ts
+cloudflare-env.d.ts
+# generated from @imgly/background-removal-data on npm install
+public/bg-removal/

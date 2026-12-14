@@ -1,0 +1,7 @@
+[
+  { "id": "none", "label": "No frame", "file": "/frames/none.svg" },
+  { "id": "gold-classic", "label": "Gold Classic", "file": "/frames/gold-classic.svg" },
+  { "id": "minimal-line", "label": "Minimal Line", "file": "/frames/minimal-line.svg" },
+  { "id": "festive-corners", "label": "Festive Corners", "file": "/frames/festive-corners.svg" },
+  { "id": "double-emerald", "label": "Double Emerald", "file": "/frames/double-emerald.svg" }
+]

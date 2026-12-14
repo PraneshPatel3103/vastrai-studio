@@ -1,0 +1,5 @@
+[
+  { "id": "none", "label": "No stand", "file": null },
+  { "id": "dress-form", "label": "Dress form", "file": "/mannequins/dress-form.svg", "placement": "behind" },
+  { "id": "hanger", "label": "Gold hanger", "file": "/mannequins/hanger.svg", "placement": "top" }
+]

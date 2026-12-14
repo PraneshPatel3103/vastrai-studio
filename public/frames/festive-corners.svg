@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <g fill="none" stroke="#D4AF37" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke">
+    <path d="M25 160 L25 25 L160 25" vector-effect="non-scaling-stroke"/>
+    <path d="M840 25 L975 25 L975 160" vector-effect="non-scaling-stroke"/>
+    <path d="M25 840 L25 975 L160 975" vector-effect="non-scaling-stroke"/>
+    <path d="M840 975 L975 975 L975 840" vector-effect="non-scaling-stroke"/>
+  </g>
+  <g fill="none" stroke="#10B981" stroke-width="3" vector-effect="non-scaling-stroke">
+    <path d="M45 120 L45 45 L120 45" vector-effect="non-scaling-stroke"/>
+    <path d="M880 45 L955 45 L955 120" vector-effect="non-scaling-stroke"/>
+    <path d="M45 880 L45 955 L120 955" vector-effect="non-scaling-stroke"/>
+    <path d="M880 955 L955 955 L955 880" vector-effect="non-scaling-stroke"/>
+  </g>
+</svg>

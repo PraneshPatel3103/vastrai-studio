@@ -1,0 +1,8 @@
+[
+  { "id": "ivory-seamless", "label": "Ivory Seamless", "file": "/studios/ivory-seamless.svg", "textColor": "#1A1A1A" },
+  { "id": "warm-beige", "label": "Warm Beige Arch", "file": "/studios/warm-beige.svg", "textColor": "#2A1D0F" },
+  { "id": "charcoal-velvet", "label": "Charcoal Velvet", "file": "/studios/charcoal-velvet.svg", "textColor": "#F5F5F5" },
+  { "id": "royal-maroon", "label": "Royal Maroon", "file": "/studios/royal-maroon.svg", "textColor": "#FFF3D6" },
+  { "id": "soft-blush", "label": "Soft Blush", "file": "/studios/soft-blush.svg", "textColor": "#3B1E23" },
+  { "id": "emerald-silk", "label": "Emerald Silk", "file": "/studios/emerald-silk.svg", "textColor": "#F2F7F4" }
+]

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F5A45"/><stop offset="1" stop-color="#073528"/></linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B4636"/><stop offset="1" stop-color="#042119"/></linearGradient>
+    <radialGradient id="spot" cx="0.5" cy="0.38" r="0.6"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vig" cx="0.5" cy="0.5" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.35"/></radialGradient>
+  </defs>
+  <rect width="1080" height="1920" fill="url(#wall)"/>
+  <path d="M0 1380 C 300 1340, 780 1340, 1080 1380 L1080 1920 L0 1920 Z" fill="url(#floor)"/>
+  <rect width="1080" height="1920" fill="url(#spot)"/>
+  <path d="M0 300 C 360 220, 720 420, 1080 320" stroke="#10B981" stroke-width="3" fill="none" opacity="0.4"/><path d="M0 360 C 360 280, 720 480, 1080 380" stroke="#D4AF37" stroke-width="2" fill="none" opacity="0.35"/>
+  <rect width="1080" height="1920" fill="url(#vig)"/>
+</svg>

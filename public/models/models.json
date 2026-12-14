@@ -1,0 +1,6 @@
+[
+  { "id": "ethnic-saree", "label": "Saree model", "category": "ethnic", "file": "/models/ethnic-saree.svg", "placeholder": true },
+  { "id": "ethnic-kurti", "label": "Kurti model", "category": "ethnic", "file": "/models/ethnic-kurti.svg", "placeholder": true },
+  { "id": "western-dress", "label": "Dress model", "category": "western", "file": "/models/western-dress.svg", "placeholder": true },
+  { "id": "western-top", "label": "Top model", "category": "western", "file": "/models/western-top.svg", "placeholder": true }
+]

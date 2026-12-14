@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="1024" viewBox="0 0 768 1024">
+  <rect width="768" height="1024" fill="#E9E4DC"/>
+  <circle cx="384" cy="190" r="86" fill="#D29E7E"/>
+  <path d="M250 330 Q384 280 518 330 L560 700 L470 700 L470 1000 L298 1000 L298 700 L208 700 Z" fill="#D29E7E" opacity="0.85"/>
+  <text x="384" y="970" font-family="sans-serif" font-size="28" text-anchor="middle" fill="#5b5148">PLACEHOLDER — add licensed photo</text>
+</svg>
