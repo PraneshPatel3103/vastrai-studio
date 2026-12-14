@@ -16,7 +16,7 @@ const AI_SOON = publicEnv.enableAiTryOn ? "" : " (coming soon)";
 const BENEFITS = [
   { icon: Camera, title: "No photographer needed", text: "Click the dress on the hanger or the shop floor. We turn it into a clean studio shot in seconds." },
   { icon: Sparkles, title: `AI model try-on${AI_SOON}`, text: "Show the garment on a real-looking model for catalogues and Instagram — no shoot, no model fees." },
-  { icon: Film, title: "WhatsApp Status reels", text: "6-second 9:16 videos of your AI model try-on, with design number and wholesale rate, ready for Status." },
+  { icon: Film, title: "WhatsApp Status reels", text: "6-second 9:16 videos with your design number and wholesale rate, ready to post to Status." },
   { icon: Zap, title: "Catalog cards in one tap", text: "Shop name, SKU, fabric, rate and sizes laid out automatically for 9:16, 4:5 or 1:1." },
   { icon: IndianRupee, title: "Built for wholesale", text: "Made for Surat and Ahmedabad sellers who post 50+ designs a day to buyers on WhatsApp." },
   { icon: ShieldCheck, title: "Works offline", text: "Install it like an app. Instant Studio runs on your phone even when the market Wi-Fi drops." },
