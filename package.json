@@ -31,6 +31,7 @@
     "sonner": "^2.0.8"
   },
   "devDependencies": {
+    "@huggingface/inference": "^4.14.3",
     "@imgly/background-removal-data": "^1.4.5",
     "@opennextjs/cloudflare": "^1.21.0",
     "@types/node": "^22.20.8",
