@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { errorJson, json, pgErrorCode } from "@/lib/http";
-import { serverEnv } from "@/lib/env";
+import { publicEnv, serverEnv } from "@/lib/env";
 import { HfError, runTryOn } from "@/lib/hfSpace";
 import type { GarmentCategory } from "@/lib/types";
 
@@ -20,6 +20,9 @@ const MESSAGES: Record<string, string> = {
  * → HF Space (90 s) → upload result + insert generation; on any HF failure → refund_credit.
  */
 export async function POST(req: Request) {
+  if (!publicEnv.enableAiTryOn) {
+    return json({ error: "AI try-on is not available yet.", fallbackSuggested: true, reason: "AI_NOT_CONFIGURED" }, 404);
+  }
   const auth = await requireUser();
   if (auth.error) return auth.error;
   const userId = auth.user.id;

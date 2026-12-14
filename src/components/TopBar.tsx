@@ -6,6 +6,7 @@ import { Clock, Crown, Hourglass, Images, Sparkles, WifiOff } from "lucide-react
 import { useProfile } from "@/components/ProfileProvider";
 import { formatCountdown, formatShortDate } from "@/lib/plan";
 import { business } from "@/config/business";
+import { publicEnv } from "@/lib/env";
 
 export function TopBar() {
   const { profile, skewMs, plan, pendingPayment, offline, loading } = useProfile();
@@ -48,7 +49,7 @@ export function TopBar() {
               <Clock className="h-3.5 w-3.5" /> {trialMs > 0 ? formatCountdown(trialMs) : "Trial ended"}
             </span>
           )}
-          {!loading && profile && (
+          {!loading && profile && publicEnv.enableAiTryOn && (
             <span className="inline-flex shrink-0 items-center rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-zinc-200">
               {profile.credits_remaining}/{Math.max(maxCredits, profile.credits_remaining)} AI Credits
             </span>

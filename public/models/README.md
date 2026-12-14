@@ -1,25 +1,23 @@
 # Model presets (`/public/models/`)
 
 AI Model Try-On puts the customer's garment on one of these preset model photos.
+`models.json` lists them (id, label, category `ethnic`/`western`, file).
 
-**Legal requirement:** every photo here must be either
-1. a photo of a person who has signed a **model release** allowing commercial use
-   (advertising / product catalogues) by you, or
-2. from your **own licensed shoot** where you own the rights.
+## Current presets
+| File | Source | Licence |
+|---|---|---|
+| `ethnic-kurta-anika.jpg`, `ethnic-salwar-priya.jpg`, `ethnic-saree-meera.jpg` | AI-generated, fictional women, not real persons. Made with **FLUX.1-schnell** (Black Forest Labs) through Hugging Face Inference Providers by `scripts/generate-model-photos.mjs`. | FLUX.1-schnell is Apache-2.0; its outputs may be used commercially. |
 
-Do **not** use photos from Google Images, Instagram, Pinterest, Canva, stock sites
-without a commercial licence, or AI-generated faces of real people. Keep the signed
-release PDFs somewhere safe (not in this repo).
+Western presets are not generated yet (the HF inference quota ran out). Run
+`HF_TOKEN=... node scripts/generate-model-photos.mjs western-dress-riya` (and the other
+western ids) to make them, pick the best seed, and add it here.
 
-## Adding a model
-1. Export a full-body, front-facing photo, plain background, ~768×1024 px, JPG or WebP,
-   under 600 KB. Save it here, e.g. `ethnic-anita.jpg`.
-2. Add an entry to `models.json`:
-   ```json
-   { "id": "ethnic-anita", "label": "Anita (saree)", "category": "ethnic", "file": "/models/ethnic-anita.jpg" }
-   ```
-   `category` is `ethnic` or `western`. Omit `"placeholder"` (or set it to `false`).
-3. Delete the placeholder entries and their `.svg` files once you have real photos.
+## Rules for new photos
+1. **AI-generated:** only from a model whose licence allows commercial use of outputs
+   (e.g. FLUX.1-schnell, Apache-2.0). Never prompt for a real or famous person's likeness.
+   Check faces and hands, and regenerate anything that looks wrong.
+2. **Real people:** only with a signed **model release** allowing commercial use, or from
+   your own licensed shoot. Keep the releases somewhere safe (not in this repo).
+3. Never use Google Images, Instagram, Pinterest, Canva or stock photos without a licence.
 
-The `.svg` silhouettes shipped here are **placeholders**: the UI shows them but
-disables AI try-on for them, because the AI model needs a real photo.
+Photo spec: full-body, front-facing, plain light background, about 768×1152, JPG/WebP under 600 KB.

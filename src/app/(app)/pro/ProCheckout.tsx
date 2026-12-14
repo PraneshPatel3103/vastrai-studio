@@ -178,7 +178,7 @@ export function ProCheckout() {
           )}
         </div>
         <ul className="mt-4 grid gap-2 text-sm text-zinc-300 sm:grid-cols-2">
-          {["No watermark on images & reels", `+${P.proPassCredits} AI try-on credits`, "Cloud history across devices", "Not auto-debit — renew only if you want"].map((f) => (
+          {["No watermark on images & reels", `+${P.proPassCredits} AI try-on credits${publicEnv.enableAiTryOn ? "" : " (coming soon)"}`, "Cloud history across devices", "Not auto-debit — renew only if you want"].map((f) => (
             <li key={f} className="flex gap-2">
               <Check className="h-4 w-4 shrink-0 text-emerald" /> {f}
             </li>

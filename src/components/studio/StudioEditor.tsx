@@ -35,6 +35,7 @@ import { canExportReel, exportReel, WEBM_WARNING, type ReelResult } from "@/lib/
 import { downloadBlob, shareFileOrDownload } from "@/lib/share";
 import { addLocalHistory } from "@/lib/historyDB";
 import type { Aspect, GarmentCategory } from "@/lib/types";
+import { publicEnv } from "@/lib/env";
 import { CanvasPreview } from "./CanvasPreview";
 import { ProgressBar } from "./ProgressBar";
 import { useAssetImage, useStudioAssets } from "./assets";
@@ -154,7 +155,7 @@ export function StudioEditor() {
   }, []);
 
   useEffect(() => {
-    if (step === 2) void refreshAiStatus();
+    if (step === 2 && publicEnv.enableAiTryOn) void refreshAiStatus();
   }, [step, refreshAiStatus]);
 
   // ---------- Step 1: upload / camera ----------
@@ -276,7 +277,7 @@ export function StudioEditor() {
 
   const onGenerate = () => {
     if (!original) return;
-    if (mode === "ai") void runAiTryOn();
+    if (mode === "ai" && publicEnv.enableAiTryOn) void runAiTryOn();
     else void runInstantStudio(original.blob);
   };
 
@@ -523,6 +524,7 @@ export function StudioEditor() {
             </div>
           )}
 
+          {publicEnv.enableAiTryOn && (
           <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-ink p-1" role="tablist">
             <button
               role="tab"
@@ -541,8 +543,9 @@ export function StudioEditor() {
               <Wand2 className="h-4 w-4" /> Instant Studio
             </button>
           </div>
+          )}
 
-          {mode === "ai" ? (
+          {mode === "ai" && publicEnv.enableAiTryOn ? (
             <div className="mt-4 space-y-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="rounded-full bg-emerald/15 px-3 py-1 font-semibold text-emerald">
@@ -658,7 +661,7 @@ export function StudioEditor() {
                 onClick={onGenerate}
                 disabled={mode === "ai" && (!preset || Boolean(aiDisabledReason))}
               >
-                {mode === "ai" ? (
+                {mode === "ai" && publicEnv.enableAiTryOn ? (
                   <>
                     <Sparkles className="h-4 w-4" /> Generate try-on (1 credit)
                   </>

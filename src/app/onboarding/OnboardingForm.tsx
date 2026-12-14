@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Loader2, Store } from "lucide-react";
 import { PHONE_REGEX } from "@/lib/payments/upiLink";
 import { business } from "@/config/business";
+import { publicEnv } from "@/lib/env";
 
 export function OnboardingForm({ email, defaultName }: { email: string; defaultName: string }) {
   const router = useRouter();
@@ -28,12 +29,16 @@ export function OnboardingForm({ email, defaultName }: { email: string; defaultN
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not create your account");
       if (data.created && data.trialGranted) {
-        toast.success(`Welcome! Your ${business.pricing.trialHours}-hour trial with ${business.pricing.trialCredits} AI credits has started.`);
+        toast.success(
+          publicEnv.enableAiTryOn
+            ? `Welcome! Your ${business.pricing.trialHours}-hour trial with ${business.pricing.trialCredits} AI credits has started.`
+            : `Welcome! Your ${business.pricing.trialHours}-hour free trial has started.`
+        );
       } else if (data.created) {
         toast.message(
           data.reason === "phone_used"
-            ? "This mobile number already used a free trial. Instant Studio is available; go Pro for AI credits."
-            : "Free trials from this network are used up. Instant Studio is available; go Pro for AI credits.",
+            ? "This mobile number already used a free trial. Instant Studio is still available."
+            : "Free trials from this network are used up. Instant Studio is still available.",
           { duration: 8000 }
         );
       }

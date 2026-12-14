@@ -5,14 +5,17 @@ import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { Footer } from "@/components/Footer";
 import { business } from "@/config/business";
 import { getUser } from "@/lib/supabase/server";
+import { publicEnv } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 const P = business.pricing;
+/** AI try-on is hidden until its licensing is cleared; say so honestly. */
+const AI_SOON = publicEnv.enableAiTryOn ? "" : " (coming soon)";
 
 const BENEFITS = [
   { icon: Camera, title: "No photographer needed", text: "Click the dress on the hanger or the shop floor. We turn it into a clean studio shot in seconds." },
-  { icon: Sparkles, title: "AI model try-on", text: "Show the garment on a real-looking model for catalogues and Instagram — no shoot, no model fees." },
+  { icon: Sparkles, title: `AI model try-on${AI_SOON}`, text: "Show the garment on a real-looking model for catalogues and Instagram — no shoot, no model fees." },
   { icon: Film, title: "WhatsApp Status reels", text: "6-second 9:16 videos with your design number and wholesale rate, ready to post to Status." },
   { icon: Zap, title: "Catalog cards in one tap", text: "Shop name, SKU, fabric, rate and sizes laid out automatically for 9:16, 4:5 or 1:1." },
   { icon: IndianRupee, title: "Built for wholesale", text: "Made for Surat and Ahmedabad sellers who post 50+ designs a day to buyers on WhatsApp." },
@@ -22,20 +25,20 @@ const BENEFITS = [
 const FAQ = [
   {
     q: "Is it really free to try?",
-    a: `Yes. Every new account gets a ${P.trialHours}-hour trial with ${P.trialCredits} AI try-on credits. Instant Studio stays usable after the trial, with a small watermark.`,
+    a: `Yes. Every new account gets a ${P.trialHours}-hour trial with ${P.trialCredits} AI try-on credits${AI_SOON}. Instant Studio stays usable after the trial, with a small watermark.`,
   },
   {
     q: `What do I get for ₹${P.proPassPriceInr}?`,
-    a: `The ${P.proPassName}: no watermark, +${P.proPassCredits} AI try-on credits and cloud history for ${P.proPassDays} days. It's a one-time payment, not auto-debit — pay again only if you want another ${P.proPassDays} days.`,
+    a: `The ${P.proPassName}: no watermark, +${P.proPassCredits} AI try-on credits${AI_SOON} and cloud history for ${P.proPassDays} days. It's a one-time payment, not auto-debit — pay again only if you want another ${P.proPassDays} days.`,
   },
   {
     q: "How do I pay?",
     a: "Scan our UPI QR with any UPI app (GPay, PhonePe, Paytm, BHIM), then enter the 12-digit UTR. We usually approve within a few hours.",
   },
-  {
+  ...(publicEnv.enableAiTryOn ? [{
     q: "Why is AI try-on limited per day?",
     a: "AI try-on runs on a shared GPU with a daily limit. When today's slots are used up, Instant Studio takes over automatically and your credit is never deducted.",
-  },
+  }] : []),
   {
     q: "Are my photos private?",
     a: "Instant Studio works entirely on your phone. Only Pro exports are stored in the cloud, privately, and you can delete them anytime. See our Privacy Policy.",
@@ -104,7 +107,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
               </a>
             </div>
             <p className="mt-3 flex items-center gap-2 text-sm text-zinc-400">
-              <Clock className="h-4 w-4" /> {P.trialHours}-hour free trial · {P.trialCredits} AI credits · no card needed
+              <Clock className="h-4 w-4" /> {P.trialHours}-hour free trial · {publicEnv.enableAiTryOn ? `${P.trialCredits} AI credits · ` : ""}no card needed
             </p>
           </div>
           <div className="mx-auto w-full max-w-sm">
@@ -130,7 +133,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {[
               { icon: Camera, t: "1. Snap", d: "Take or upload a photo of the dress. It's auto-compressed on your phone." },
-              { icon: Wand2, t: "2. Style", d: "Pick Instant Studio backgrounds or AI Model Try-On." },
+              { icon: Wand2, t: "2. Style", d: publicEnv.enableAiTryOn ? "Pick Instant Studio backgrounds or AI Model Try-On." : "Pick a studio background and stand. Drag and pinch to place the dress." },
               { icon: MessageCircle, t: "3. Share", d: "Add design no., fabric, rate and sizes. Download, export a reel or share to WhatsApp." },
             ].map((s) => (
               <li key={s.t} className="card p-5">
@@ -149,7 +152,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
               <h3 className="text-lg font-semibold">Free trial</h3>
               <p className="mt-2 text-3xl font-extrabold">₹0</p>
               <ul className="mt-4 space-y-2 text-sm text-zinc-300">
-                {[`${P.trialHours} hours full access`, `${P.trialCredits} AI try-on credits`, "Unlimited Instant Studio (watermarked)", "History saved on your phone"].map((f) => (
+                {[`${P.trialHours} hours full access`, `${P.trialCredits} AI try-on credits${AI_SOON}`, "Unlimited Instant Studio (watermarked)", "History saved on your phone"].map((f) => (
                   <li key={f} className="flex gap-2">
                     <Check className="h-4 w-4 shrink-0 text-emerald" /> {f}
                   </li>
@@ -165,7 +168,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
               <ul className="mt-4 space-y-2 text-sm text-zinc-300">
                 {[
                   "No watermark on images and reels",
-                  `+${P.proPassCredits} AI try-on credits per pass`,
+                  `+${P.proPassCredits} AI try-on credits per pass${AI_SOON}`,
                   "Cloud history across devices",
                   "Pay again anytime to extend by 30 days",
                 ].map((f) => (
