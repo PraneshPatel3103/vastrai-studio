@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#6b6258"/>
+  <rect y="520" width="600" height="280" fill="#4d463f"/>
+  <rect x="40" y="60" width="140" height="300" fill="#857a6d" opacity="0.6"/>
+  <rect x="430" y="90" width="120" height="380" fill="#3f3a35" opacity="0.7"/>
+  <line x1="0" y1="110" x2="600" y2="96" stroke="#2f2a26" stroke-width="10"/>
+  <path d="M300 96 a20 20 0 1 1 20 20 q-20 0 -20 18" fill="none" stroke="#999" stroke-width="5"/>
+  <path d="M300 134 L200 190 L390 190 Z" fill="none" stroke="#777" stroke-width="7"/>
+  <path d="M225 190 Q300 170 375 190 L420 640 Q300 680 180 640 Z" fill="#9c2f45" transform="rotate(-4 300 400)"/>
+  <path d="M250 260 L350 260" stroke="#d9b36b" stroke-width="5" transform="rotate(-4 300 400)"/>
+  <circle cx="80" cy="700" r="40" fill="#3a332d"/>
+  <rect x="470" y="600" width="90" height="120" fill="#5b544c"/>
+  <text x="300" y="770" font-family="sans-serif" font-size="26" fill="#eee" text-anchor="middle" opacity="0.8">Before: shop-floor photo</text>
+</svg>

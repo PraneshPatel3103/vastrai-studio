@@ -10,6 +10,10 @@ import type { GarmentCategory } from "@/lib/types";
  * ZeroGPU quota is charged to the account that owns HF_TOKEN, so we never rotate
  * across other people's Spaces.
  *
+ * Verified against fashn-ai/fashn-vton-1.5 (Dec 2026): endpoint /try_on with
+ *   person_image, garment_image, category (tops|bottoms|one-pieces),
+ *   garment_photo_type (model|flat-lay), num_timesteps, guidance_scale, seed,
+ *   segmentation_free → one image.
  * Parameters are mapped by name from /gradio_api/info so the code keeps working
  * if the Space's parameter order changes. Set HF_SPACE_ENDPOINT to pin the api_name.
  */
@@ -120,6 +124,8 @@ function buildData(
     if (/category/.test(t)) return category;
     if (/photo.?type/.test(t)) return allowsValue(p, "flat-lay") ? "flat-lay" : p.parameter_default ?? null;
     if (/seed/.test(t) && !p.parameter_has_default) return 42;
+    // 30 steps ≈ 40% less ZeroGPU time than the Space default (50) with similar quality.
+    if (/timestep|sampling steps/.test(t)) return 30;
     return p.parameter_has_default ? p.parameter_default : null;
   });
 }

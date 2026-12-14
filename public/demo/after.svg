@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF8F1"/><stop offset="1" stop-color="#E6DCC9"/></linearGradient>
+    <radialGradient id="s" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#000" stop-opacity="0.35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <filter id="d"><feDropShadow dx="4" dy="10" stdDeviation="10" flood-opacity="0.3"/></filter>
+  </defs>
+  <rect width="600" height="800" fill="url(#w)"/>
+  <rect x="12" y="12" width="576" height="776" fill="none" stroke="#D4AF37" stroke-width="5"/>
+  <text x="300" y="62" font-family="sans-serif" font-weight="700" font-size="28" fill="#A8871F" text-anchor="middle">SHREE TEXTILES</text>
+  <ellipse cx="300" cy="590" rx="140" ry="14" fill="url(#s)"/>
+  <path d="M225 120 Q300 100 375 120 L420 580 Q300 620 180 580 Z" fill="#9c2f45" filter="url(#d)"/>
+  <path d="M250 190 L350 190" stroke="#d9b36b" stroke-width="5"/>
+  <rect x="40" y="630" width="520" height="130" rx="18" fill="#09090B" opacity="0.8" stroke="#D4AF37"/>
+  <text x="64" y="672" font-family="sans-serif" font-weight="700" font-size="24" fill="#fff">Design No. D-1024</text>
+  <text x="64" y="702" font-family="sans-serif" font-size="18" fill="#ccc">Fabric: Rayon</text>
+  <text x="64" y="744" font-family="sans-serif" font-weight="800" font-size="32" fill="#D4AF37">₹450</text>
+  <text x="300" y="790" font-family="sans-serif" font-size="0">After</text>
+</svg>

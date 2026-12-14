@@ -15,6 +15,8 @@ export const business = {
   /** How you trade. You are an individual (sole proprietor, unregistered). */
   tradeName: "VastrAI Studio",
   entityType: "Individual (unregistered sole proprietor)",
+  /** Shown on pricing/terms. Update if you register for GST later. */
+  gstNote: "The service is provided by an individual who is not registered under GST, so no GST is charged.",
 
   /** PLACEHOLDER — support email shown publicly. */
   supportEmail: "support@example.com",
@@ -57,6 +59,13 @@ export const business = {
     tmpHours: 24,
     historyAfterProExpiryDays: 30,
     paymentScreenshotDays: 30,
+  },
+
+  /** Where data is hosted (keep in sync with your Supabase region). */
+  dataLocations: {
+    database: "Supabase (AWS ap-south-1, Mumbai, India)",
+    app: "Cloudflare Workers (global edge network)",
+    ai: "Hugging Face Spaces (servers may be outside India)",
   },
 
   lastUpdated: "14 December 2026",
