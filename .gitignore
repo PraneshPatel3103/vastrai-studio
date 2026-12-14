@@ -11,3 +11,6 @@ next-env.d.ts
 cloudflare-env.d.ts
 # generated from @imgly/background-removal-data on npm install
 public/bg-removal/
+__pycache__/
+*.pyc
+model-candidates/
