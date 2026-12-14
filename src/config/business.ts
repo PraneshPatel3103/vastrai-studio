@@ -22,17 +22,17 @@ export const business = {
   supportEmail: "support@example.com",
   /** Support phone, display format. */
   supportPhone: "+91 90990 48263",
-  /** PLACEHOLDER — city / state address (no need for flat number publicly if you prefer). */
+  /** Address. PLACEHOLDER: area/street and pincode (no flat number needed publicly). */
   address: {
     line1: "PLACEHOLDER Area / Street",
-    city: "PLACEHOLDER City",
-    state: "PLACEHOLDER State",
+    city: "Surat",
+    state: "Gujarat",
     pincode: "000000",
     country: "India",
   },
   supportHours: "Mon–Sat, 10:00 AM – 7:00 PM IST",
   /** Jurisdiction for disputes in the Terms. */
-  jurisdiction: "PLACEHOLDER City, State",
+  jurisdiction: "Surat, Gujarat",
   /** Grievance Officer under DPDP Act 2023 / IT Rules (can be you). */
   grievanceOfficer: "Pranesh Patel",
 
