@@ -395,8 +395,11 @@ export function StudioEditor() {
     }
   };
 
+  // Reels are only made from AI try-on results (owner's choice): a model shot sells better on Status.
+  const canMakeReel = subject?.kind === "photo";
+
   const onExportReel = async () => {
-    if (!subject) return;
+    if (!subject || !canMakeReel) return;
     if (!canExportReel()) {
       toast.error("Video export isn't supported in this browser. Use Download Image, or the latest Chrome/Safari.");
       return;
@@ -789,9 +792,15 @@ export function StudioEditor() {
               <button className="btn-gold" onClick={onDownloadImage} disabled={Boolean(busy)}>
                 {busy === "image" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Download Image
               </button>
-              <button className="btn-ghost" onClick={onExportReel} disabled={Boolean(busy)}>
-                {busy === "reel" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Film className="h-4 w-4" />} Export 6s Reel
-              </button>
+              {canMakeReel ? (
+                <button className="btn-ghost" onClick={onExportReel} disabled={Boolean(busy)}>
+                  {busy === "reel" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Film className="h-4 w-4" />} Export 6s Reel
+                </button>
+              ) : (
+                <p className="rounded-xl border border-line bg-ink p-3 text-xs text-zinc-400">
+                  <Film className="mr-1 inline h-3.5 w-3.5" /> 6s reels are made from AI Model Try-On photos. Choose <b>AI Model Try-On</b> in step 2 to export a reel.
+                </p>
+              )}
               {reel && (
                 <div className="rounded-xl border border-line bg-ink p-3 text-sm">
                   <p className="mb-2 font-semibold text-emerald">

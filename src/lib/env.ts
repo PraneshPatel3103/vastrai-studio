@@ -11,8 +11,8 @@ export const publicEnv = {
   upiPayeeName: process.env.NEXT_PUBLIC_UPI_PAYEE_NAME ?? "",
   whatsappNumber: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
   enableCashfree: process.env.NEXT_PUBLIC_ENABLE_CASHFREE === "true",
-  /** AI Model Try-On is hidden until the try-on model's licensing is cleared. */
-  enableAiTryOn: process.env.NEXT_PUBLIC_ENABLE_AI_TRYON === "true",
+  /** AI Model Try-On is on unless NEXT_PUBLIC_ENABLE_AI_TRYON=false. */
+  enableAiTryOn: process.env.NEXT_PUBLIC_ENABLE_AI_TRYON !== "false",
   cashfreeMode: (process.env.NEXT_PUBLIC_CASHFREE_MODE === "production" ? "production" : "sandbox") as
     | "production"
     | "sandbox",
