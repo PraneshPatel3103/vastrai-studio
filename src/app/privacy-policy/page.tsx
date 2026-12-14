@@ -54,13 +54,23 @@ export default function PrivacyPolicyPage() {
       <h2>5. Your rights</h2>
       <p>Under the DPDP Act you may: access a summary of your personal data; correct or update it; ask us to erase it; withdraw consent; nominate another person to exercise your rights; and raise a grievance. Deleting your account removes your profile, cloud history and screenshots; payment records we must keep by law are retained in minimal form.</p>
       <p>
-        To make a request, email <a className="text-gold underline" href={`mailto:${b.supportEmail}`}>{b.supportEmail}</a> from the email linked to your account
-        with the subject &quot;Data request&quot;. We respond within 30 days.
+        {b.supportEmail ? (
+          <>
+            To make a request, email{" "}
+            <a className="text-gold underline" href={`mailto:${b.supportEmail}`}>
+              {b.supportEmail}
+            </a>{" "}
+            from the email linked to your account with the subject &quot;Data request&quot;.
+          </>
+        ) : (
+          <>To make a request, message {b.supportPhone} on WhatsApp with your registered email and the words &quot;Data request&quot;.</>
+        )}{" "}
+        We respond within 30 days.
       </p>
 
       <h2>6. Grievance Officer</h2>
       <p>
-        {b.grievanceOfficer} · {b.supportEmail} · {b.supportPhone} · {formattedAddress()}. If you are not satisfied with our response, you may approach the
+        {[b.grievanceOfficer, b.supportEmail, b.supportPhone, formattedAddress()].filter(Boolean).join(" · ")}. If you are not satisfied with our response, you may approach the
         Data Protection Board of India.
       </p>
 

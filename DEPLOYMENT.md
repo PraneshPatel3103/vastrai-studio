@@ -14,11 +14,10 @@ Everything here runs on free tiers that allow commercial use: **Cloudflare Worke
 - `npm install` — this also copies the background-removal model into `public/bg-removal/`.
 - `cp .env.example .env.local` and fill it in as you go through the steps below.
 
-## 1. Fill in your business details
-Edit `src/config/business.ts` and replace every `PLACEHOLDER`: legal name (as on PAN/bank),
-support email, phone, city/state address, grievance officer. These appear on `/contact`,
-`/privacy-policy`, `/terms`, `/refund-policy` and the payment page. Payment gateways reject
-sites whose legal pages show placeholders.
+## 1. Business details
+`src/config/business.ts` already holds Pranesh Patel, +91 90990 48263 and Surat, Gujarat.
+Set `NEXT_PUBLIC_SUPPORT_EMAIL` in `.env.local` to the public support email (it is shown on
+`/contact` and the legal pages, which payment gateways check, and kept out of git).
 
 ## 2. Supabase (project `kcijuerlqpldffznmics`, Mumbai)
 1. **Extensions** → Dashboard → Database → Extensions → enable `pg_cron` and `pg_net`.

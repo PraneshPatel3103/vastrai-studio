@@ -82,7 +82,7 @@ export default function TermsPage() {
 
       <h2>12. Contact</h2>
       <p>
-        {b.supportEmail} · {b.supportPhone} · <Link href="/contact" className="text-gold underline">Contact page</Link>
+        {[b.supportEmail, b.supportPhone].filter(Boolean).join(" · ")} · <Link href="/contact" className="text-gold underline">Contact page</Link>
       </p>
     </LegalPage>
   );

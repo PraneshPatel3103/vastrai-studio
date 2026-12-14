@@ -116,15 +116,17 @@ export function StudioEditor() {
   const bgImg = useAssetImage(studio?.file);
   const frameImg = useAssetImage(frameAsset && frameAsset.id !== "none" ? frameAsset.file : null);
   const mannequinImg = useAssetImage(mannequinAsset?.file ?? null);
-  const preset = assets.models.find((m) => m.id === presetId) ?? null;
+  // Placeholder silhouettes are never shown; only licensed model photos appear.
+  const models = useMemo(() => assets.models.filter((m) => !m.placeholder), [assets.models]);
+  const preset = models.find((m) => m.id === presetId) ?? null;
 
   useEffect(() => {
     if (profile?.shop_name && !shopName) setShopName(profile.shop_name);
   }, [profile?.shop_name, shopName]);
 
   useEffect(() => {
-    if (!presetId && assets.models.length) setPresetId(assets.models[0].id);
-  }, [assets.models, presetId]);
+    if (!presetId && models.length) setPresetId(models[0].id);
+  }, [models, presetId]);
 
   // ---------- Step 1: preload bg-removal model with progress ----------
   useEffect(() => {
@@ -208,10 +210,6 @@ export function StudioEditor() {
   // ---------- Mode A: AI Model Try-On ----------
   const runAiTryOn = async () => {
     if (!original || !preset) return;
-    if (preset.placeholder) {
-      toast.error("This model is a placeholder. Add licensed model photos to use AI try-on.");
-      return;
-    }
     setProcessing({ label: "Sending to AI studio… (up to 90 seconds)", progress: null });
     const switchToFallback = async (reason: string, message?: string) => {
       setFallbackReason(reason);
@@ -420,7 +418,6 @@ export function StudioEditor() {
   const toggleSize = (s: string) =>
     setSizes((prev) => (prev.includes(s) ? prev.filter((x) => x !== s) : SIZES.filter((x) => x === s || prev.includes(x))));
 
-  const selectedPresetPlaceholder = preset?.placeholder ?? false;
   const aiDisabledReason = !aiStatus
     ? null
     : !aiStatus.aiConfigured
@@ -557,7 +554,7 @@ export function StudioEditor() {
               <div>
                 <span className="label">Model</span>
                 {(["ethnic", "western"] as const).map((cat) => {
-                  const list = assets.models.filter((m) => m.category === cat);
+                  const list = models.filter((m) => m.category === cat);
                   if (!list.length) return null;
                   return (
                     <div key={cat} className="mb-3">
@@ -578,9 +575,9 @@ export function StudioEditor() {
                     </div>
                   );
                 })}
-                {selectedPresetPlaceholder && (
-                  <p className="text-xs text-amber-300">
-                    Placeholder model — the shop owner must add licensed model photos before AI try-on works.
+                {models.length === 0 && (
+                  <p className="rounded-xl border border-line bg-ink p-3 text-sm text-zinc-300">
+                    New AI models are being added. Use Instant Studio for now — it&apos;s unlimited and your credits stay safe.
                   </p>
                 )}
               </div>
@@ -659,7 +656,7 @@ export function StudioEditor() {
               <button
                 className="btn-emerald flex-1"
                 onClick={onGenerate}
-                disabled={mode === "ai" && (!preset || selectedPresetPlaceholder || Boolean(aiDisabledReason))}
+                disabled={mode === "ai" && (!preset || Boolean(aiDisabledReason))}
               >
                 {mode === "ai" ? (
                   <>

@@ -10,10 +10,10 @@ const b = business;
 export default function ContactPage() {
   const items = [
     { icon: User, label: "Owner", value: `${b.ownerLegalName} (${b.entityType})` },
-    { icon: Mail, label: "Email", value: b.supportEmail, href: `mailto:${b.supportEmail}` },
+    ...(b.supportEmail ? [{ icon: Mail, label: "Email", value: b.supportEmail, href: `mailto:${b.supportEmail}` }] : []),
     { icon: Phone, label: "Phone", value: b.supportPhone, href: `tel:${b.supportPhone.replace(/\s/g, "")}` },
-    ...(publicEnv.whatsappNumber ? [{ icon: MessageCircle, label: "WhatsApp", value: `+${publicEnv.whatsappNumber}`, href: `https://wa.me/${publicEnv.whatsappNumber}` }] : []),
-    { icon: MapPin, label: "Address", value: formattedAddress() },
+    ...(publicEnv.whatsappNumber ? [{ icon: MessageCircle, label: "WhatsApp", value: publicEnv.whatsappNumber.replace(/^91(\d{5})(\d{5})$/, "+91 $1 $2"), href: `https://wa.me/${publicEnv.whatsappNumber}` }] : []),
+    { icon: MapPin, label: "Location", value: formattedAddress() },
     { icon: Clock, label: "Support hours", value: b.supportHours },
   ];
   return (

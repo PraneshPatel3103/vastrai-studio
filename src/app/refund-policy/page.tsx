@@ -34,7 +34,16 @@ export default function RefundPolicyPage() {
 
       <h2>How to request</h2>
       <p>
-        Email <a className="text-gold underline" href={`mailto:${b.supportEmail}`}>{b.supportEmail}</a> or message {b.supportPhone} on WhatsApp with your registered email, payment reference
+        {b.supportEmail && (
+          <>
+            Email{" "}
+            <a className="text-gold underline" href={`mailto:${b.supportEmail}`}>
+              {b.supportEmail}
+            </a>{" "}
+            or{" "}
+          </>
+        )}
+        Message {b.supportPhone} on WhatsApp with your registered email, payment reference
         (VASTR-…) and UTR. We reply within 2 working days.
       </p>
 
@@ -45,7 +54,7 @@ export default function RefundPolicyPage() {
 
       <h2>Contact</h2>
       <p>
-        {b.ownerLegalName} · {b.supportEmail} · {b.supportPhone} · {b.supportHours}
+        {[b.ownerLegalName, b.supportEmail, b.supportPhone, b.supportHours].filter(Boolean).join(" · ")}
       </p>
     </LegalPage>
   );
