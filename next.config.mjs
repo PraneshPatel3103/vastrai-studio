@@ -35,4 +35,7 @@ const nextConfig = {
 export default nextConfig;
 
 // Lets `next dev` read Cloudflare bindings / .dev.vars like the Workers runtime does.
-initOpenNextCloudflareForDev();
+// Dev only: during `next build` it would start miniflare needlessly.
+if (process.env.NODE_ENV === "development") {
+  initOpenNextCloudflareForDev();
+}

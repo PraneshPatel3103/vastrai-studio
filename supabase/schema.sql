@@ -413,6 +413,22 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
+-- SERVICE ROLE GRANTS
+-- Some projects have automatic API grants for new tables turned off, which
+-- leaves service_role unable to touch these tables ("permission denied for
+-- table profiles"). Grant explicitly. anon/authenticated stay restricted
+-- by the revokes above; authenticated only needs schema usage for its
+-- RLS-filtered SELECTs.
+-- ---------------------------------------------------------------------
+grant usage on schema public to service_role, authenticated, anon;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant all on all functions in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
+alter default privileges in schema public grant all on functions to service_role;
+
+-- ---------------------------------------------------------------------
 -- STORAGE (both buckets private; downloads only via signed URLs)
 -- Paths: catalog/<user_id>/...  catalog/tmp/<user_id>/...  payments/<user_id>/...
 -- ---------------------------------------------------------------------
