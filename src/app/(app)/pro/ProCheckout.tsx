@@ -303,7 +303,7 @@ export function ProCheckout() {
                 <summary className="min-h-tap cursor-pointer text-sm text-zinc-300">QR not working? Use our bank QR</summary>
                 <div className="mt-3 flex flex-col items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/upi-qr.png" alt="Static UPI QR" className="h-56 w-56 rounded-xl bg-white p-2" />
+                  <img src="/upi-qr.png" alt="Static UPI QR" className="h-56 w-56 rounded-xl bg-white object-contain p-2" />
                   <p className="mt-2 text-center text-xs text-zinc-400">
                     Enter ₹{P.proPassPriceInr} and write <b className="text-gold">{order.orderId}</b> in the note.
                     {publicEnv.upiId && (

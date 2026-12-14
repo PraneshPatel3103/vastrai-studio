@@ -8,7 +8,7 @@
 | `/icons/*` | Original app icon | CC0 |
 | `/models/*.svg` | Placeholder silhouettes (replace with released photos — see `/models/README.md`) | CC0 |
 | `/bg-removal/*` | `@imgly/background-removal-data` model + ONNX Runtime WASM (copied at install) | AGPL-3.0 (IMG.LY), MIT (ONNX Runtime) |
-| `/upi-qr.png` | Placeholder — replace with the QR from your own bank/UPI app | — |
+| `/upi-qr.png` | Owner's own Google Pay UPI QR (patelpranesh95-5@okaxis) | Owner's own image |
 
 ## Rules for adding new assets
 - Only original artwork, or artwork under **CC0**. No Canva elements, no Freepik/Envato

@@ -10,8 +10,8 @@ export const business = {
   appName: "VastrAI Studio",
   tagline: "Studio photos, model try-ons and WhatsApp reels from a single hanger photo.",
 
-  /** PLACEHOLDER — your full legal name as on PAN / bank account. */
-  ownerLegalName: "PLACEHOLDER Owner Full Name",
+  /** Full legal name as on PAN / bank account. */
+  ownerLegalName: "Pranesh Patel",
   /** How you trade. You are an individual (sole proprietor, unregistered). */
   tradeName: "VastrAI Studio",
   entityType: "Individual (unregistered sole proprietor)",
@@ -20,21 +20,21 @@ export const business = {
 
   /** PLACEHOLDER — support email shown publicly. */
   supportEmail: "support@example.com",
-  /** PLACEHOLDER — support phone, display format. */
-  supportPhone: "+91 99999 99999",
+  /** Support phone, display format. */
+  supportPhone: "+91 90990 48263",
   /** PLACEHOLDER — city / state address (no need for flat number publicly if you prefer). */
   address: {
     line1: "PLACEHOLDER Area / Street",
-    city: "Surat",
-    state: "Gujarat",
-    pincode: "395000",
+    city: "PLACEHOLDER City",
+    state: "PLACEHOLDER State",
+    pincode: "000000",
     country: "India",
   },
   supportHours: "Mon–Sat, 10:00 AM – 7:00 PM IST",
   /** Jurisdiction for disputes in the Terms. */
-  jurisdiction: "Surat, Gujarat",
+  jurisdiction: "PLACEHOLDER City, State",
   /** Grievance Officer under DPDP Act 2023 / IT Rules (can be you). */
-  grievanceOfficer: "PLACEHOLDER Owner Full Name",
+  grievanceOfficer: "Pranesh Patel",
 
   pricing: {
     proPassName: "Pro 30-Day Pass",

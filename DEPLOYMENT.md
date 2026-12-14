@@ -94,10 +94,10 @@ sites whose legal pages show placeholders.
 ## 5. UPI QR + deep link
 1. In your bank / BHIM / GPay Business app, open *Receive money* → *My QR* and download the
    QR for your **personal savings account** UPI ID.
-2. Save it as `public/upi-qr.png` (square PNG, at least 600×600), replacing the placeholder.
-3. Set `NEXT_PUBLIC_UPI_ID` (e.g. `yourname@okaxis`) and `NEXT_PUBLIC_UPI_PAYEE_NAME`
-   (exactly as on the bank account), and `NEXT_PUBLIC_WHATSAPP_NUMBER` (e.g. `9198XXXXXXXX`).
-   Rebuild + deploy.
+2. Done: `public/upi-qr.png` holds your Google Pay QR for `patelpranesh95-5@okaxis`. Replace it if your UPI ID changes.
+3. `.env.example` already has `NEXT_PUBLIC_UPI_ID=patelpranesh95-5@okaxis`,
+   `NEXT_PUBLIC_UPI_PAYEE_NAME=Pranesh Patel` and `NEXT_PUBLIC_WHATSAPP_NUMBER=919099048263`;
+   copy them into `.env.local`, then rebuild + deploy.
 4. **Test on Android:** open `/pro` in Chrome → *Pay ₹499 with UPI app* → the chooser should
    list GPay/PhonePe/Paytm with ₹499.00 and the `VASTR-…` note prefilled. Pay ₹499 to
    yourself from another account (or cancel at the PIN screen to just check the prefill).
