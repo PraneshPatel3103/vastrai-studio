@@ -28,6 +28,12 @@ export interface CatalogText {
   sizes: string[];
 }
 
+/** Customer's own branding, drawn bottom-right on every export. */
+export interface Brand {
+  logo: Drawable | null;
+  description: string;
+}
+
 export interface Scene {
   subject: { image: Drawable; kind: "cutout" | "photo" } | null;
   background: Drawable | null;
@@ -35,6 +41,7 @@ export interface Scene {
   transform: SubjectTransform;
   frame: Drawable | null;
   text: CatalogText;
+  brand?: Brand;
 }
 
 export function drawableSize(d: Drawable): { w: number; h: number } {
@@ -165,55 +172,138 @@ interface Layout {
   priceFont: number;
   chipFont: number;
   twoColumn: boolean;
+  /** Bottom strip kept free for the trial watermark. */
+  footerH: number;
+  /** Where the customer's logo block goes (right-aligned, bottom-anchored). */
+  brandArea: BrandArea;
 }
 
-/** Text layout adapts to the aspect ratio. */
+export interface BrandArea {
+  right: number;
+  bottom: number;
+  maxW: number;
+  logoMaxH: number;
+  font: number;
+}
+
+/** Text layout adapts to the aspect ratio. A footer strip is kept for the watermark. */
 export function layoutFor(W: number, H: number): Layout {
   const ratio = H / W;
+  const footerH = W * 0.095;
   if (ratio > 1.5) {
-    // 9:16 story: header band + tall bottom card
+    // 9:16 story: header band + tall bottom card, logo block above the card on the right
     const cardH = H * 0.2;
+    const card = { x: W * 0.05, y: H - cardH - footerH, w: W * 0.9, h: cardH };
     return {
       headerH: H * 0.075,
       shopFont: W * 0.052,
-      card: { x: W * 0.05, y: H - cardH - H * 0.055, w: W * 0.9, h: cardH },
+      card,
       pad: W * 0.045,
       skuFont: W * 0.05,
       bodyFont: W * 0.036,
       priceFont: W * 0.075,
       chipFont: W * 0.032,
       twoColumn: false,
+      footerH,
+      brandArea: { right: card.x + card.w, bottom: card.y - W * 0.03, maxW: W * 0.34, logoMaxH: W * 0.15, font: W * 0.03 },
     };
   }
   if (ratio > 1.1) {
-    // 4:5 feed: shorter two-column card
+    // 4:5 feed: shorter two-column card, logo block above the card on the right
     const cardH = H * 0.2;
+    const card = { x: W * 0.045, y: H - cardH - footerH, w: W * 0.91, h: cardH };
     return {
       headerH: H * 0.075,
       shopFont: W * 0.045,
-      card: { x: W * 0.045, y: H - cardH - H * 0.04, w: W * 0.91, h: cardH },
+      card,
       pad: W * 0.04,
       skuFont: W * 0.042,
       bodyFont: W * 0.032,
       priceFont: W * 0.065,
       chipFont: W * 0.028,
       twoColumn: true,
+      footerH,
+      brandArea: { right: card.x + card.w, bottom: card.y - W * 0.025, maxW: W * 0.3, logoMaxH: W * 0.12, font: W * 0.027 },
     };
   }
-  // 1:1 square: compact card bottom-left
+  // 1:1 square: compact card bottom-left, logo block bottom-right beside it
   const cardW = W * 0.56;
   const cardH = H * 0.3;
+  const card = { x: W * 0.04, y: H - cardH - footerH, w: cardW, h: cardH };
   return {
     headerH: H * 0.08,
     shopFont: W * 0.04,
-    card: { x: W * 0.04, y: H - cardH - H * 0.04, w: cardW, h: cardH },
+    card,
     pad: W * 0.032,
     skuFont: W * 0.038,
     bodyFont: W * 0.03,
     priceFont: W * 0.058,
     chipFont: W * 0.026,
     twoColumn: false,
+    footerH,
+    brandArea: { right: W * 0.96, bottom: card.y + card.h, maxW: W * 0.33, logoMaxH: W * 0.16, font: W * 0.026 },
   };
+}
+
+function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): string[] {
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const next = line ? `${line} ${w}` : w;
+    if (ctx.measureText(next).width <= maxW || !line) line = next;
+    else {
+      lines.push(line);
+      line = w;
+      if (lines.length === maxLines) break;
+    }
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
+    lines[maxLines - 1] = fitText(ctx, `${lines[maxLines - 1]}…`, maxW);
+  }
+  return lines;
+}
+
+/** Customer logo on a soft white plate, with a short description under it, right-aligned. */
+export function drawBrand(ctx: CanvasRenderingContext2D, brand: Brand | undefined, area: BrandArea, alpha = 1) {
+  if (!brand || (!brand.logo && !brand.description.trim())) return;
+  const ff = canvasFontFamily();
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `600 ${area.font}px ${ff}`;
+  const lines = brand.description.trim() ? wrapLines(ctx, brand.description, area.maxW, 2) : [];
+  const lineH = area.font * 1.3;
+  const textH = lines.length * lineH;
+  let y = area.bottom - textH;
+
+  if (lines.length) {
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.shadowColor = "rgba(0,0,0,0.75)";
+    ctx.shadowBlur = area.font * 0.5;
+    ctx.fillStyle = "#FFFFFF";
+    lines.forEach((l, i) => ctx.fillText(l, area.right, y + i * lineH));
+    ctx.shadowColor = "transparent";
+    y -= area.font * 0.4;
+  }
+
+  if (brand.logo) {
+    const { w, h } = drawableSize(brand.logo);
+    const pad = area.logoMaxH * 0.1;
+    const s = Math.min((area.maxW - pad * 2) / w, (area.logoMaxH - pad * 2) / h);
+    const lw = w * s;
+    const lh = h * s;
+    const plateW = lw + pad * 2;
+    const plateH = lh + pad * 2;
+    const px = area.right - plateW;
+    const py = y - plateH;
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    roundRect(ctx, px, py, plateW, plateH, pad);
+    ctx.fill();
+    ctx.drawImage(brand.logo, px + pad, py + pad, lw, lh);
+  }
+  ctx.restore();
 }
 
 function fitText(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
@@ -360,5 +450,7 @@ export function renderCatalog(
   const L = layoutFor(W, H);
   drawHeader(ctx, W, H, L, scene.text.shopName);
   drawInfoCard(ctx, L, scene.text);
+  drawBrand(ctx, scene.brand, L.brandArea);
+  // The watermark sits in the reserved footer strip, so it never covers the card or logo.
   if (opts.watermark) drawWatermark(ctx, W, H);
 }

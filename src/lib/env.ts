@@ -47,4 +47,8 @@ export const serverEnv = {
     | "production"
     | "sandbox",
   cronSecret: () => required("CRON_SECRET"),
+  /** "modal" = own Modal GPU endpoint first (HF fallback); "hf" = HF Space only. */
+  tryonProvider: () => (process.env.TRYON_PROVIDER === "modal" ? "modal" : "hf") as "modal" | "hf",
+  modalEndpointUrl: () => process.env.MODAL_ENDPOINT_URL ?? "",
+  modalSecret: () => process.env.MODAL_SECRET ?? "",
 };

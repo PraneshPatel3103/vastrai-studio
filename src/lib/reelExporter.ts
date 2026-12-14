@@ -4,6 +4,7 @@ import {
   ASPECT_SIZES,
   canvasFontFamily,
   drawBaseLayer,
+  drawBrand,
   drawFrame,
   drawHeader,
   drawSizeChips,
@@ -47,6 +48,13 @@ export function canExportReel(): boolean {
   );
 }
 
+function fitWidth(ctx: CanvasRenderingContext2D, text: string, maxW: number): string {
+  if (ctx.measureText(text).width <= maxW) return text;
+  let t = text;
+  while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
+  return `${t}…`;
+}
+
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3);
 const clamp01 = (t: number) => Math.min(Math.max(t, 0), 1);
 
@@ -58,6 +66,9 @@ function drawBadge(ctx: CanvasRenderingContext2D, W: number, H: number, scene: S
   const p = easeOutCubic((t - 800) / 800);
   if (p <= 0) return;
   const ff = canvasFontFamily();
+  // Leave the right side free for the customer's logo block.
+  const hasBrand = Boolean(scene.brand && (scene.brand.logo || scene.brand.description.trim()));
+  const maxBoxW = hasBrand ? W * 0.54 : W * 0.86;
   const skuFont = W * 0.048;
   const priceFont = W * 0.085;
   const padX = W * 0.05;
@@ -67,7 +78,7 @@ function drawBadge(ctx: CanvasRenderingContext2D, W: number, H: number, scene: S
   const skuW = sku ? ctx.measureText(`Design No. ${sku}`).width : 0;
   ctx.font = `800 ${priceFont}px ${ff}`;
   const priceW = price ? ctx.measureText(price).width : 0;
-  const boxW = Math.min(W * 0.86, Math.max(skuW, priceW) + padX * 2);
+  const boxW = Math.min(maxBoxW, Math.max(skuW, priceW) + padX * 2);
   const boxH = padY * 2 + (sku ? skuFont * 1.35 : 0) + (price ? priceFont * 1.1 : 0);
   const targetX = W * 0.07;
   const x = targetX - (1 - p) * (boxW + targetX);
@@ -84,7 +95,7 @@ function drawBadge(ctx: CanvasRenderingContext2D, W: number, H: number, scene: S
   if (sku) {
     ctx.font = `700 ${skuFont}px ${ff}`;
     ctx.fillStyle = "#FFFFFF";
-    ctx.fillText(`Design No. ${sku}`, x + padX, ty);
+    ctx.fillText(fitWidth(ctx, `Design No. ${sku}`, boxW - padX * 2), x + padX, ty);
     ty += skuFont * 1.35;
   }
   if (price) {
@@ -97,7 +108,7 @@ function drawBadge(ctx: CanvasRenderingContext2D, W: number, H: number, scene: S
   const p2 = clamp01((t - 1600) / 600);
   if (p2 > 0) {
     const chipFont = W * 0.034;
-    drawSizeChips(ctx, scene.text.sizes, targetX, y + boxH + W * 0.03, W * 0.86, chipFont, p2);
+    drawSizeChips(ctx, scene.text.sizes, targetX, y + boxH + W * 0.03, maxBoxW, chipFont, p2);
     if (scene.text.fabric) {
       ctx.save();
       ctx.globalAlpha = p2;
@@ -165,6 +176,7 @@ export async function exportReel(
     drawFrame(ctx, W, H, scene.frame);
     drawHeader(ctx, W, H, L, scene.text.shopName, clamp01((t - 200) / 600));
     drawBadge(ctx, W, H, scene, t);
+    drawBrand(ctx, scene.brand, { ...L.brandArea, right: W * 0.95, bottom: H - L.footerH - W * 0.02 }, clamp01((t - 400) / 600));
     if (opts.watermark) drawWatermark(ctx, W, H, 0.6);
   };
 

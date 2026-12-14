@@ -64,6 +64,30 @@ Set `NEXT_PUBLIC_SUPPORT_EMAIL` in `.env.local` to the public support email (it 
 - **Model photos:** AI try-on stays disabled until you add real model photos with signed
   releases to `public/models/` (see `public/models/README.md`).
 
+## 3b. Modal GPU try-on (free monthly credits, recommended for now)
+`TRYON_PROVIDER=modal` (set in `wrangler.toml`) sends try-ons to your own FASHN VTON v1.5
+endpoint on Modal first, and falls back to the HF Space if Modal fails fast.
+1. Create a free account at https://modal.com (Starter plan includes monthly credits).
+2. On the Mac, from the repo root:
+   ```bash
+   pip install modal
+   modal setup                                   # opens the browser to log in
+   modal secret create vastrai-tryon TRYON_SECRET=$(openssl rand -hex 32)
+   modal secret list                             # confirm it exists
+   modal deploy modal/modal_app.py               # first build ~10 min (bakes ~2.3 GB weights)
+   ```
+   Copy the printed URL ending in `-tryon-generate.modal.run`.
+3. Cloudflare secrets (MODAL_SECRET must equal the TRYON_SECRET you created; to see it again,
+   create a new one with `modal secret create vastrai-tryon TRYON_SECRET=... --force` and redeploy Modal):
+   ```bash
+   npx wrangler secret put MODAL_ENDPOINT_URL
+   npx wrangler secret put MODAL_SECRET
+   ```
+4. Cost control: one L4 GPU at most (`max_containers=1`), scale-to-zero after 2 minutes idle,
+   30 sampling steps, and the global daily cap (`AI_DAILY_GLOBAL_CAP`) still applies. The first
+   try-on after idle includes a cold start (~30–60 s); the 90 s budget covers it.
+5. Test: `curl -s -o /dev/null -w "%{http_code}\n" -X POST <URL>` should print `401` (auth works).
+
 ## 4. Cloudflare Workers
 1. Sign up at https://dash.cloudflare.com (Free plan) and run `npx wrangler login`.
 2. Set `NEXT_PUBLIC_*` values in `.env.local` (they are baked in at build time), including

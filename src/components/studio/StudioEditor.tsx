@@ -11,6 +11,7 @@ import {
   Download,
   Film,
   ImagePlus,
+  Trash2,
   Loader2,
   RotateCcw,
   Share2,
@@ -36,6 +37,7 @@ import { downloadBlob, shareFileOrDownload } from "@/lib/share";
 import { addLocalHistory } from "@/lib/historyDB";
 import type { Aspect, GarmentCategory } from "@/lib/types";
 import { publicEnv } from "@/lib/env";
+import { compressLogo, loadBrand, saveBrand } from "@/lib/brandStore";
 import { CanvasPreview } from "./CanvasPreview";
 import { ProgressBar } from "./ProgressBar";
 import { useAssetImage, useStudioAssets } from "./assets";
@@ -70,7 +72,7 @@ interface AiStatus {
 }
 
 export function StudioEditor() {
-  const { profile, isPro, refresh } = useProfile();
+  const { profile, user, isPro, refresh } = useProfile();
   const assets = useStudioAssets();
 
   const [step, setStep] = useState<Step>(1);
@@ -103,6 +105,12 @@ export function StudioEditor() {
   const [frameId, setFrameId] = useState("gold-classic");
   const [aspect, setAspect] = useState<Aspect>("9:16");
 
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
+  const [brandLine, setBrandLine] = useState("");
+  const [brandLoaded, setBrandLoaded] = useState(false);
+  const logoImg = useAssetImage(logoUrl);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
   const [busy, setBusy] = useState<null | "image" | "share" | "reel">(null);
   const [reelProgress, setReelProgress] = useState(0);
   const [reel, setReel] = useState<ReelResult | null>(null);
@@ -128,6 +136,37 @@ export function StudioEditor() {
   useEffect(() => {
     if (!presetId && models.length) setPresetId(models[0].id);
   }, [models, presetId]);
+
+  // ---------- Customer logo + description (saved on this device, per user) ----------
+  useEffect(() => {
+    if (!user?.id || brandLoaded) return;
+    const b = loadBrand(user.id);
+    setLogoUrl(b.logoDataUrl);
+    setBrandLine(b.description);
+    setBrandLoaded(true);
+  }, [user?.id, brandLoaded]);
+
+  useEffect(() => {
+    if (!user?.id || !brandLoaded) return;
+    const t = setTimeout(() => {
+      if (!saveBrand(user.id, { logoDataUrl: logoUrl, description: brandLine })) {
+        toast.error("Couldn't save your logo on this device.");
+      }
+    }, 400);
+    return () => clearTimeout(t);
+  }, [user?.id, brandLoaded, logoUrl, brandLine]);
+
+  const onLogo = async (file?: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) return toast.error("Please choose an image for your logo.");
+    try {
+      setLogoUrl(await compressLogo(file));
+      setReel(null);
+      toast.success("Logo added — it appears bottom-right on every export.");
+    } catch {
+      toast.error("Could not read this logo. Try a PNG or JPG.");
+    }
+  };
 
   // ---------- Step 1: preload bg-removal model with progress ----------
   useEffect(() => {
@@ -293,8 +332,9 @@ export function StudioEditor() {
       transform,
       frame: frameImg,
       text: { shopName, sku, fabric, price, sizes },
+      brand: { logo: logoImg, description: brandLine },
     }),
-    [subject, bgImg, mannequinImg, mannequinAsset?.placement, transform, frameImg, shopName, sku, fabric, price, sizes]
+    [subject, bgImg, mannequinImg, mannequinAsset?.placement, transform, frameImg, shopName, sku, fabric, price, sizes, logoImg, brandLine]
   );
 
   const watermark = !isPro;
@@ -333,7 +373,7 @@ export function StudioEditor() {
 
   /** Saves each distinct export once: cloud for Pro (server-gated), IndexedDB for everyone else. */
   const saveToHistory = async (canvas: HTMLCanvasElement) => {
-    const key = JSON.stringify({ t: transform, aspect, studioId, frameId, shopName, sku, fabric, price, sizes, mannequinId, k: subject?.kind });
+    const key = JSON.stringify({ t: transform, aspect, studioId, frameId, shopName, sku, fabric, price, sizes, mannequinId, k: subject?.kind, logo: logoUrl?.length ?? 0, brandLine });
     if (lastSavedKey.current === key) return;
     lastSavedKey.current = key;
     const historyMode = subject?.kind === "photo" ? "ai_tryon" : "studio";
@@ -739,6 +779,52 @@ export function StudioEditor() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div>
+              <span className="label">Your logo (bottom right)</span>
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                className="hidden"
+                onChange={(e) => {
+                  void onLogo(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+              <div className="flex items-center gap-2">
+                {logoUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logoUrl} alt="Your logo" className="h-11 w-11 rounded-lg bg-white object-contain p-1" />
+                )}
+                <button className="btn-ghost flex-1" onClick={() => logoInputRef.current?.click()}>
+                  <ImagePlus className="h-4 w-4" /> {logoUrl ? "Change logo" : "Add logo"}
+                </button>
+                {logoUrl && (
+                  <button
+                    className="btn-ghost !min-w-tap !px-2 text-red-300"
+                    aria-label="Remove logo"
+                    onClick={() => {
+                      setLogoUrl(null);
+                      setReel(null);
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              <input
+                className="input mt-2"
+                value={brandLine}
+                maxLength={60}
+                onChange={(e) => {
+                  setBrandLine(e.target.value);
+                  setReel(null);
+                }}
+                placeholder="Line under logo, e.g. Wholesale only · Ring Road, Surat"
+              />
+              <p className="mt-1 text-xs text-zinc-500">Saved on this phone for next time.</p>
             </div>
 
             <div>

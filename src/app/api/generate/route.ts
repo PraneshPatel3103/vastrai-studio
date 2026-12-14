@@ -2,7 +2,8 @@ import { requireUser } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { errorJson, json, pgErrorCode } from "@/lib/http";
 import { publicEnv, serverEnv } from "@/lib/env";
-import { HfError, runTryOn } from "@/lib/hfSpace";
+import { HfError } from "@/lib/hfSpace";
+import { generateTryOn } from "@/lib/tryon";
 import type { GarmentCategory } from "@/lib/types";
 
 const CATEGORIES: GarmentCategory[] = ["tops", "bottoms", "one-pieces"];
@@ -17,7 +18,7 @@ const MESSAGES: Record<string, string> = {
 /**
  * Mode A — AI Model Try-On.
  * verify auth → effective plan → decrement_credit_safe (cap + credits, atomic)
- * → HF Space (90 s) → upload result + insert generation; on any HF failure → refund_credit.
+ * → Modal GPU or HF Space (TRYON_PROVIDER, 90 s budget) → upload result + insert generation; on any HF failure → refund_credit.
  */
 export async function POST(req: Request) {
   if (!publicEnv.enableAiTryOn) {
@@ -67,7 +68,7 @@ export async function POST(req: Request) {
 
   let result: { bytes: ArrayBuffer; contentType: string };
   try {
-    result = await runTryOn({ person, garment, category, timeoutMs: 90_000 });
+    result = await generateTryOn({ person, garment, category });
   } catch (e) {
     await admin.rpc("refund_credit", { p_user_id: userId });
     const kind = e instanceof HfError ? e.kind : "upstream";
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
           : kind === "config"
             ? "AI_NOT_CONFIGURED"
             : "AI_UNAVAILABLE";
-    console.error("[generate] HF failure", kind, e instanceof Error ? e.message : e);
+    console.error("[generate] try-on failure", kind, e instanceof Error ? e.message : e);
     return json(
       {
         error: "AI try-on is busy right now. Your credit was refunded — switching to Instant Studio.",

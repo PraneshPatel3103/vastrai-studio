@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { json } from "@/lib/http";
 import { serverEnv } from "@/lib/env";
+import { aiConfigured } from "@/lib/tryon";
 
 /** Remaining global AI slots today (IST) and the caller's credits. */
 export async function GET() {
@@ -22,6 +23,6 @@ export async function GET() {
     slotsLeftToday: Math.max(cap - used, 0),
     credits: profile?.credits_remaining ?? 0,
     plan: plan ?? "expired",
-    aiConfigured: Boolean(process.env.HF_SPACE_ID && process.env.HF_TOKEN),
+    aiConfigured: aiConfigured(),
   });
 }
