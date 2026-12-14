@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #09090b;
+  color: #fafafa;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-noto), var(--font-noto-gu), "Noto Sans", "Noto Sans Gujarati", system-ui, sans-serif;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-tap items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-gold {
+    @apply btn bg-gold text-ink hover:bg-gold-soft;
+  }
+  .btn-emerald {
+    @apply btn bg-emerald text-white hover:brightness-110;
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-card text-zinc-100 hover:border-zinc-600;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-card;
+  }
+  .input {
+    @apply min-h-tap w-full rounded-xl border border-line bg-ink px-3 text-base text-zinc-100 placeholder:text-zinc-500 focus:border-gold focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-400;
+  }
+  .chip {
+    @apply inline-flex min-h-tap min-w-tap items-center justify-center rounded-full border px-3 text-sm font-semibold transition;
+  }
+  .prose-legal h2 {
+    @apply mb-2 mt-8 text-lg font-semibold text-gold;
+  }
+  .prose-legal p,
+  .prose-legal li {
+    @apply mb-3 text-sm leading-relaxed text-zinc-300;
+  }
+  .prose-legal ul {
+    @apply mb-3 list-disc pl-5;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
