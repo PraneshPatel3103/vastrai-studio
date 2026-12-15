@@ -86,7 +86,7 @@ export function TopBar() {
         </button>
         {plan !== "active_pro" && (
           <Link href="/pro" className="btn-gold shrink-0 !px-3 text-xs sm:text-sm">
-            Go Pro ₹{business.pricing.proPassPriceInr} / {business.pricing.proPassDays} days
+            Go Pro<span className="hidden sm:inline"> ₹{business.pricing.proPassPriceInr} / {business.pricing.proPassDays} days</span>
           </Link>
         )}
       </div>
