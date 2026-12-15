@@ -8,7 +8,7 @@ export function Footer() {
     <footer className="border-t border-line bg-ink">
       <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-8 text-sm text-zinc-400 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {business.tradeName} · {business.ownerLegalName}
+          © {new Date().getFullYear()} {business.tradeName}
         </p>
         <nav className="flex flex-wrap gap-x-4 gap-y-2">
           <Link href="/pro" className="hover:text-gold">Pricing</Link>

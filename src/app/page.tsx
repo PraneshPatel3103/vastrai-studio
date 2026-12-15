@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Camera, Check, Clock, Film, IndianRupee, MessageCircle, ShieldCheck, Sparkles, Wand2, Zap } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
@@ -51,6 +52,11 @@ const FAQ = [
 
 export default async function LandingPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
+  // If Supabase falls back to the Site URL (redirect not allow-listed), finish the login here anyway.
+  if (sp.code) redirect(`/auth/callback?code=${encodeURIComponent(sp.code)}&next=${encodeURIComponent(sp.next ?? "/studio")}`);
+  if (sp.error_description || sp.error) {
+    redirect(`/?auth_error=${encodeURIComponent((sp.error_description ?? sp.error ?? "").slice(0, 120))}`);
+  }
   const user = await getUser().catch(() => null);
   const next = sp.next && sp.next.startsWith("/") ? sp.next : "/studio";
 
@@ -66,9 +72,12 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
               Open Studio
             </Link>
           ) : (
-            <a href="#pricing" className="btn-ghost">
-              ₹{P.proPassPriceInr} / {P.proPassDays} days
-            </a>
+            <div className="flex items-center gap-2">
+              <a href="#pricing" className="btn-ghost hidden sm:inline-flex">
+                ₹{P.proPassPriceInr} / {P.proPassDays} days
+              </a>
+              <GoogleSignInButton next={next} label="Sign in" className="min-h-[40px] px-4 text-sm" />
+            </div>
           )}
         </div>
       </header>
@@ -81,7 +90,9 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
         )}
         {sp.auth_error && (
           <div className="mx-auto mt-4 max-w-5xl px-4">
-            <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">Sign-in didn&apos;t complete. Please try again.</p>
+            <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
+              Sign-in didn&apos;t complete. Please try again{sp.auth_error !== "1" ? ` (${sp.auth_error.slice(0, 120)})` : ""}.
+            </p>
           </div>
         )}
 
