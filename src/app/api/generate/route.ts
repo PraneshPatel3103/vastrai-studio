@@ -18,7 +18,7 @@ const MESSAGES: Record<string, string> = {
 /**
  * Mode A — AI Model Try-On.
  * verify auth → effective plan → decrement_credit_safe (cap + credits, atomic)
- * → Modal GPU or HF Space (TRYON_PROVIDER, 90 s budget) → upload result + insert generation; on any HF failure → refund_credit.
+ * → Workers AI / Modal GPU / HF Space (TRYON_PROVIDER, 90 s budget) → upload result + insert generation; on any HF failure → refund_credit.
  */
 export async function POST(req: Request) {
   if (!publicEnv.enableAiTryOn) {
@@ -37,6 +37,8 @@ export async function POST(req: Request) {
   const garment = form.get("garment");
   const person = form.get("person");
   const category = String(form.get("category") ?? "") as GarmentCategory;
+  const garmentRef = form.get("garment_ref");
+  const personRef = form.get("person_ref");
   const presetId = String(form.get("preset_id") ?? "").slice(0, 64) || null;
 
   if (!(garment instanceof Blob) || !(person instanceof Blob)) return errorJson("Garment and model photos are required.");
@@ -45,6 +47,9 @@ export async function POST(req: Request) {
     if (f.size > MAX_BYTES) return errorJson("Image too large (max 4 MB after compression).");
     if (f.type && !f.type.startsWith("image/")) return errorJson("Only images are allowed.");
   }
+  const refs: (Blob | null)[] = [garmentRef, personRef].map((f) =>
+    f instanceof Blob && f.size <= MAX_BYTES && (!f.type || f.type.startsWith("image/")) ? f : null
+  );
 
   const admin = getSupabaseAdmin();
 
@@ -68,7 +73,7 @@ export async function POST(req: Request) {
 
   let result: { bytes: ArrayBuffer; contentType: string };
   try {
-    result = await generateTryOn({ person, garment, category });
+    result = await generateTryOn({ person, garment, garmentRef: refs[0], personRef: refs[1], category });
   } catch (e) {
     await admin.rpc("refund_credit", { p_user_id: userId });
     const kind = e instanceof HfError ? e.kind : "upstream";

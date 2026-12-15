@@ -260,11 +260,19 @@ export function StudioEditor() {
     try {
       const personSrc = await fetch(preset.file);
       if (!personSrc.ok) throw new Error("Could not load model photo");
-      const person = await compressImage(await personSrc.blob(), 1024);
+      const personBlob = await personSrc.blob();
+      // Full-size copies for FASHN; under-512 px JPEG references for Workers AI FLUX.2 klein.
+      const [person, personRef, garmentRef] = await Promise.all([
+        compressImage(personBlob, 1024),
+        compressImage(personBlob, 504, { jpeg: true }),
+        compressImage(original.blob, 504, { jpeg: true }),
+      ]);
 
       const fd = new FormData();
       fd.append("garment", original.blob, "garment.webp");
       fd.append("person", person.blob, "person.webp");
+      fd.append("garment_ref", garmentRef.blob, "garment.jpg");
+      fd.append("person_ref", personRef.blob, "person.jpg");
       fd.append("category", category);
       fd.append("preset_id", preset.id);
 

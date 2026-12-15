@@ -53,7 +53,7 @@ Set `NEXT_PUBLIC_SUPPORT_EMAIL` in `.env.local` to the public support email (it 
 - **Now:** `HF_SPACE_ID=fashn-ai/fashn-vton-1.5` (FASHN's official Space) and
   `HF_SPACE_ENDPOINT=try_on`. ZeroGPU time is charged to the account that owns `HF_TOKEN`,
   so the app never rotates across other people's Spaces. Free accounts get a small daily GPU
-  quota; keep `AI_DAILY_GLOBAL_CAP` low (default 15) and raise it only if generations succeed.
+  quota; with HF as the only provider, lower `AI_DAILY_GLOBAL_CAP` to about 15.
 - **Later (own Space):** open the Space → ⋮ → *Duplicate this Space* → choose ZeroGPU
   hardware (needs HF PRO) → set `HF_SPACE_ID=your-username/fashn-vton-1.5`.
 - **Finding the endpoint name:** open the Space → footer *Use via API* (or
@@ -64,7 +64,19 @@ Set `NEXT_PUBLIC_SUPPORT_EMAIL` in `.env.local` to the public support email (it 
 - **Model photos:** AI try-on stays disabled until you add real model photos with signed
   releases to `public/models/` (see `public/models/README.md`).
 
-## 3b. Modal GPU try-on (free monthly credits, recommended for now)
+## 3a. Cloudflare Workers AI try-on (default, free)
+`TRYON_PROVIDER=cf` (set in `wrangler.toml`) sends try-ons to
+`@cf/black-forest-labs/flux-2-klein-4b` (Apache-2.0) through the `[ai]` binding, with the HF
+Space as fallback. No account or secret beyond Cloudflare itself: `wrangler deploy` attaches the
+binding. The browser sends the preset model photo and the garment as under-512 px JPEG references
+(the model's input limit) and gets back a 768×1024 portrait. The prompt keeps the face, pose,
+background and lighting and swaps only the garment (`src/lib/cfTryOn.ts`).
+- Free allocation is 10,000 neurons per day; `AI_DAILY_GLOBAL_CAP=50` keeps usage inside it.
+  Check usage under Cloudflare dashboard → AI → Workers AI.
+- When the free allocation is used up, Workers AI errors and the app falls back to HF, then refunds
+  the credit and switches to Instant Studio.
+
+## 3b. Modal GPU try-on (optional, free monthly credits)
 `TRYON_PROVIDER=modal` (set in `wrangler.toml`) sends try-ons to your own FASHN VTON v1.5
 endpoint on Modal first, and falls back to the HF Space if Modal fails fast.
 1. Create a free account at https://modal.com (Starter plan includes monthly credits).

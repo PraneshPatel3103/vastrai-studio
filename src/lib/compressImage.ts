@@ -60,7 +60,11 @@ async function decode(file: Blob): Promise<{ source: CanvasImageSource; width: n
  * Resizes to max `maxSide` px (default 1024) and encodes WebP 0.82 (JPEG 0.85 fallback).
  * Keeps Supabase storage + egress tiny and speeds up background removal / AI upload.
  */
-export async function compressImage(file: Blob, maxSide = 1024): Promise<CompressedImage> {
+export async function compressImage(
+  file: Blob,
+  maxSide = 1024,
+  opts: { jpeg?: boolean } = {}
+): Promise<CompressedImage> {
   const { source, width, height, close } = await decode(file);
   try {
     const scale = Math.min(1, maxSide / Math.max(width, height));
@@ -74,7 +78,9 @@ export async function compressImage(file: Blob, maxSide = 1024): Promise<Compres
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(source, 0, 0, w, h);
-    const { blob, type } = await encodeCanvas(canvas);
+    const { blob, type } = opts.jpeg
+      ? { blob: await canvasToBlob(canvas, "image/jpeg", 0.9), type: "image/jpeg" as const }
+      : await encodeCanvas(canvas);
     return { blob, width: w, height: h, sizeKB: Math.round((blob.size / 1024) * 10) / 10, type };
   } finally {
     close();

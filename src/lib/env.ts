@@ -32,8 +32,8 @@ export const serverEnv = {
   hfToken: () => required("HF_TOKEN"),
   hfEndpoint: () => (process.env.HF_SPACE_ENDPOINT ?? "").replace(/^\//, ""),
   aiDailyCap: () => {
-    const n = Number.parseInt(process.env.AI_DAILY_GLOBAL_CAP ?? "15", 10);
-    return Number.isFinite(n) && n >= 0 ? n : 15;
+    const n = Number.parseInt(process.env.AI_DAILY_GLOBAL_CAP ?? "50", 10);
+    return Number.isFinite(n) && n >= 0 ? n : 50;
   },
   ipHashSalt: () => required("IP_HASH_SALT"),
   adminEmails: () =>
@@ -47,8 +47,11 @@ export const serverEnv = {
     | "production"
     | "sandbox",
   cronSecret: () => required("CRON_SECRET"),
-  /** "modal" = own Modal GPU endpoint first (HF fallback); "hf" = HF Space only. */
-  tryonProvider: () => (process.env.TRYON_PROVIDER === "modal" ? "modal" : "hf") as "modal" | "hf",
+  /** "cf" = Workers AI FLUX.2 klein first; "modal" = own Modal GPU endpoint first; both fall back to HF. "hf" = HF Space only. */
+  tryonProvider: (): "cf" | "modal" | "hf" => {
+    const p = process.env.TRYON_PROVIDER;
+    return p === "cf" || p === "modal" ? p : "hf";
+  },
   modalEndpointUrl: () => process.env.MODAL_ENDPOINT_URL ?? "",
   modalSecret: () => process.env.MODAL_SECRET ?? "",
 };
