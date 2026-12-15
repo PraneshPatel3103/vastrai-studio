@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Clock, Crown, Hourglass, Images, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
+import { Clock, Crown, Hourglass, Images, LogOut, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
 import { useProfile } from "@/components/ProfileProvider";
 import { formatCountdown, formatShortDate } from "@/lib/plan";
 import { business } from "@/config/business";
 import { publicEnv } from "@/lib/env";
+import { getSupabaseBrowser } from "@/lib/supabase/client";
 
 export function TopBar() {
   const { profile, skewMs, plan, pendingPayment, offline, loading, isAdmin } = useProfile();
@@ -72,6 +73,17 @@ export function TopBar() {
         <Link href="/history" className="btn-ghost !min-w-tap !px-2.5" aria-label="History">
           <Images className="h-5 w-5" />
         </Link>
+        <button
+          className="btn-ghost !min-w-tap !px-2.5"
+          aria-label="Sign out"
+          title="Sign out"
+          onClick={async () => {
+            await getSupabaseBrowser().auth.signOut().catch(() => undefined);
+            window.location.href = "/";
+          }}
+        >
+          <LogOut className="h-5 w-5" />
+        </button>
         {plan !== "active_pro" && (
           <Link href="/pro" className="btn-gold shrink-0 !px-3 text-xs sm:text-sm">
             Go Pro ₹{business.pricing.proPassPriceInr} / {business.pricing.proPassDays} days
