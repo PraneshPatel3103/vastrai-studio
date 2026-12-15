@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Clock, Crown, Hourglass, Images, Sparkles, WifiOff } from "lucide-react";
+import { Clock, Crown, Hourglass, Images, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
 import { useProfile } from "@/components/ProfileProvider";
 import { formatCountdown, formatShortDate } from "@/lib/plan";
 import { business } from "@/config/business";
 import { publicEnv } from "@/lib/env";
 
 export function TopBar() {
-  const { profile, skewMs, plan, pendingPayment, offline, loading } = useProfile();
+  const { profile, skewMs, plan, pendingPayment, offline, loading, isAdmin } = useProfile();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -64,6 +64,11 @@ export function TopBar() {
           )}
         </div>
 
+        {isAdmin && (
+          <Link href="/admin/payments" className="btn-ghost !min-w-tap !px-2.5 text-emerald" aria-label="Admin: approve payments">
+            <ShieldCheck className="h-5 w-5" />
+          </Link>
+        )}
         <Link href="/history" className="btn-ghost !min-w-tap !px-2.5" aria-label="History">
           <Images className="h-5 w-5" />
         </Link>
