@@ -36,10 +36,10 @@ export const business = {
 
   pricing: {
     proPassName: "Pro 30-Day Pass",
-    proPassPriceInr: 499,
-    proPassAmountPaise: 49900,
+    proPassPriceInr: 799,
+    proPassAmountPaise: 79900,
     proPassDays: 30,
-    proPassCredits: 60,
+    proPassCredits: 40,
     trialHours: 24,
     trialCredits: 5,
   },

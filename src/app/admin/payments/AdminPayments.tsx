@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Check, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { istDateTime } from "@/lib/plan";
 import { SignupStats } from "./SignupStats";
+import { business } from "@/config/business";
 
 type Tab = "pending" | "paid" | "rejected";
 
@@ -33,7 +34,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "rejected", label: "Rejected" },
 ];
 
-const REASONS = ["UTR not found in bank statement", "Amount received is not ₹499", "Duplicate / already used UTR", "Screenshot does not match"];
+const REASONS = ["UTR not found in bank statement", `Amount received is not ₹${business.pricing.proPassPriceInr}`, "Duplicate / already used UTR", "Screenshot does not match"];
 
 export function AdminPayments({ adminEmail }: { adminEmail: string }) {
   const [tab, setTab] = useState<Tab>("pending");
@@ -120,7 +121,7 @@ export function AdminPayments({ adminEmail }: { adminEmail: string }) {
 
         {tab === "pending" && (
           <p className="mt-3 text-xs text-zinc-500">
-            Check each UTR and ₹499.00 credit in your bank app / statement before approving. Approving grants 30 days + 60 credits.
+            Check each UTR and the amount shown on the row in your bank app / statement before approving. A ₹{business.pricing.proPassPriceInr} payment grants {business.pricing.proPassDays} days + {business.pricing.proPassCredits} credits. Older ₹499 orders still grant 30 days + 60 credits, as promised when they paid.
           </p>
         )}
 

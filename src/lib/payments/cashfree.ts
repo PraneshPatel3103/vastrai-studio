@@ -42,7 +42,7 @@ export async function fetchCashfreeOrder(orderId: string): Promise<CashfreeOrder
   return (await res.json()) as CashfreeOrder;
 }
 
-/** amount check in paise to avoid float issues: 499.00 → 49900 */
+/** amount check in paise to avoid float issues: 799.00 → 79900 */
 export function amountMatches(amountRupees: number | string): boolean {
   return Math.round(Number(amountRupees) * 100) === PRO_AMOUNT_PAISE;
 }
@@ -112,7 +112,7 @@ export const cashfreeProvider: PaymentProvider = {
 
     const body = {
       order_id: orderId,
-      order_amount: 499.0,
+      order_amount: PRO_AMOUNT_PAISE / 100,
       order_currency: "INR",
       customer_details: {
         customer_id: customer.userId.replace(/-/g, "").slice(0, 32),

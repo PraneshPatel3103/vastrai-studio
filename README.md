@@ -10,7 +10,7 @@ and a 6-second WhatsApp Status reel.
   with per-user credits, a global IST daily cap and automatic fallback to Mode B with a credit refund.
 - **Catalog cards + reels:** shop name, design no., fabric, wholesale rate, sizes, frames, 9:16 / 4:5 / 1:1,
   MP4-first `MediaRecorder` reels, native share to WhatsApp.
-- **Payments:** Pro 30-Day Pass ₹499 (one-time) via direct UPI QR + UTR review (`/admin/payments`), with
+- **Payments:** Pro 30-Day Pass ₹799, 40 AI credits (one-time) via direct UPI QR + UTR review (`/admin/payments`), with
   Cashfree PG built in behind `NEXT_PUBLIC_ENABLE_CASHFREE`.
 
 ## Stack

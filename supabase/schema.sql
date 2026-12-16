@@ -255,7 +255,8 @@ begin
 
   update public.profiles
      set pro_expires_at = greatest(now(), coalesce(pro_expires_at, now())) + interval '30 days',
-         credits_remaining = credits_remaining + 60,
+         -- Orders made at the old ₹499 price keep the 60 credits they were promised.
+         credits_remaining = credits_remaining + case when pay.amount_paise <= 49900 then 60 else 40 end,
          plan_status = 'active_pro'
    where id = pay.user_id
   returning pro_expires_at into v_expires;
