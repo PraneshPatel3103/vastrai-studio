@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ASPECT_SIZES, renderCatalog, type Scene, type SubjectTransform } from "@/lib/catalogRender";
+import { ASPECT_SIZES, ensureCanvasFonts, renderCatalog, type Scene, type SubjectTransform } from "@/lib/catalogRender";
 import type { Aspect } from "@/lib/types";
 
 const PREVIEW_SCALE = 0.5;
@@ -36,8 +36,18 @@ export function CanvasPreview({
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const id = requestAnimationFrame(() => renderCatalog(ctx, W, H, scene, { watermark }));
-    return () => cancelAnimationFrame(id);
+    let id = requestAnimationFrame(() => renderCatalog(ctx, W, H, scene, { watermark }));
+    let alive = true;
+    // Re-draw once Gujarati/Hindi fonts arrive (they load on demand, not up front).
+    void ensureCanvasFonts(scene).then(() => {
+      if (!alive) return;
+      cancelAnimationFrame(id);
+      id = requestAnimationFrame(() => renderCatalog(ctx, W, H, scene, { watermark }));
+    });
+    return () => {
+      alive = false;
+      cancelAnimationFrame(id);
+    };
   }, [scene, W, H, watermark]);
 
   const clampScale = (s: number) => Math.min(3, Math.max(0.15, s));

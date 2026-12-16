@@ -78,6 +78,22 @@ export function canvasFontFamily(): string {
   return ff || '"Noto Sans", "Noto Sans Gujarati", system-ui, sans-serif';
 }
 
+/**
+ * Gujarati / Devanagari font files are not preloaded (they are large), so make sure the
+ * ones this scene's text needs are downloaded before drawing it on a canvas.
+ * Resolves immediately for Latin-only text.
+ */
+export function ensureCanvasFonts(scene: Pick<Scene, "text" | "brand">): Promise<void> {
+  if (typeof document === "undefined" || !document.fonts) return Promise.resolve();
+  const t = scene.text;
+  const text = [t.shopName, t.sku, t.fabric, t.price, ...t.sizes, scene.brand?.description ?? ""].join(" ");
+  if (!/[^\u0000-\u024F\u2000-\u20CF]/.test(text)) return Promise.resolve();
+  const ff = canvasFontFamily();
+  return Promise.all(["400", "600", "700", "800"].map((w) => document.fonts.load(`${w} 32px ${ff}`, text)))
+    .then(() => undefined)
+    .catch(() => undefined);
+}
+
 /** Default transform: cut-outs sit centred on the floor; photos cover the canvas. */
 export function defaultTransform(kind: "cutout" | "photo", subject: Drawable, aspect: Aspect): SubjectTransform {
   if (kind === "cutout") {

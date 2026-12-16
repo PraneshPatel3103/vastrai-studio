@@ -3,6 +3,7 @@
 import {
   ASPECT_SIZES,
   canvasFontFamily,
+  ensureCanvasFonts,
   drawBaseLayer,
   drawBrand,
   drawFrame,
@@ -143,6 +144,7 @@ export async function exportReel(
     throw new Error("Video export isn't supported in this browser. Use Download Image, or the latest Chrome/Safari.");
   }
   const { w: W, h: H } = ASPECT_SIZES["9:16"];
+  await ensureCanvasFonts(scene);
 
   // Static base layer rendered once (subject transform is resolution independent).
   const base = document.createElement("canvas");

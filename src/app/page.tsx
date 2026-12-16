@@ -5,7 +5,7 @@ import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { Footer } from "@/components/Footer";
 import { business } from "@/config/business";
-import { getUser } from "@/lib/supabase/server";
+import { getSignedInUserId } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
@@ -57,7 +57,7 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
   if (sp.error_description || sp.error) {
     redirect(`/?auth_error=${encodeURIComponent((sp.error_description ?? sp.error ?? "").slice(0, 120))}`);
   }
-  const user = await getUser().catch(() => null);
+  const user = await getSignedInUserId().catch(() => null);
   const next = sp.next && sp.next.startsWith("/") ? sp.next : "/studio";
 
   return (

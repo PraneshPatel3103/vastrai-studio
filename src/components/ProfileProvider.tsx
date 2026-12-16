@@ -35,7 +35,8 @@ interface ProfileContextValue {
 }
 
 const ProfileContext = createContext<ProfileContextValue | null>(null);
-const CACHE_KEY = "vastrai:me";
+export const PROFILE_CACHE_KEY = "vastrai:me";
+const CACHE_KEY = PROFILE_CACHE_KEY;
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [me, setMe] = useState<MeResponse | null>(null);
@@ -69,6 +70,17 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Show the last known profile instantly (top bar, badges) while the fresh copy loads.
+    // Credits and Pro status are always re-checked by the server before anything is spent.
+    try {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        setMe(JSON.parse(cached) as MeResponse);
+        setLoading(false);
+      }
+    } catch {
+      /* ignore a corrupt cache */
+    }
     void refresh();
     const onFocus = () => void refresh();
     window.addEventListener("focus", onFocus);
