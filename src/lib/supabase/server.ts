@@ -36,14 +36,3 @@ export async function getUser(): Promise<User | null> {
   return data.user ?? null;
 }
 
-/**
- * Fast "is someone signed in?" check for UI only (e.g. which button to show).
- * Verifies the JWT locally with the cached signing keys instead of calling Supabase Auth.
- * Never use this to authorize data access: use getUser() for that.
- */
-export async function getSignedInUserId(): Promise<string | null> {
-  const supabase = await getSupabaseServer();
-  const { data, error } = await supabase.auth.getClaims();
-  if (error) return null;
-  return typeof data?.claims?.sub === "string" ? data.claims.sub : null;
-}
