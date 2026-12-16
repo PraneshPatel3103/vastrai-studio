@@ -20,6 +20,7 @@ import {
   Wand2,
 } from "lucide-react";
 import { useProfile } from "@/components/ProfileProvider";
+import { business } from "@/config/business";
 import { compressImage, encodeCanvas, makeThumbnail, canvasToBlob, type CompressedImage } from "@/lib/compressImage";
 import { preloadBgRemoval, removeBg, unsubscribeBgProgress } from "@/lib/bgRemoval";
 import {
@@ -653,7 +654,7 @@ export function StudioEditor() {
                   {aiDisabledReason} Instant Studio is still unlimited.{" "}
                   {!isPro && (
                     <Link href="/pro" className="underline">
-                      Go Pro for 60 more credits.
+                      Go Pro for {business.pricing.proPassCredits} more credits.
                     </Link>
                   )}
                 </p>

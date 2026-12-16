@@ -133,12 +133,12 @@ endpoint on Modal first, and falls back to the HF Space if Modal fails fast.
 3. `.env.example` already has `NEXT_PUBLIC_UPI_ID=patelpranesh95-5@okaxis`,
    `NEXT_PUBLIC_UPI_PAYEE_NAME=Pranesh Patel` and `NEXT_PUBLIC_WHATSAPP_NUMBER=919099048263`;
    copy them into `.env.local`, then rebuild + deploy.
-4. **Test on Android:** open `/pro` in Chrome → *Pay ₹499 with UPI app* → the chooser should
-   list GPay/PhonePe/Paytm with ₹499.00 and the `VASTR-…` note prefilled. Pay ₹499 to
+4. **Test on Android:** open `/pro` in Chrome → *Pay ₹799 with UPI app* → the chooser should
+   list GPay/PhonePe/Paytm with ₹799.00 and the `VASTR-…` note prefilled. Pay ₹799 to
    yourself from another account (or cancel at the PIN screen to just check the prefill).
 5. **Test on iPhone:** Safari → `/pro` → the button opens the default UPI app. If nothing
    opens, use *Show QR code* and scan with another phone, or the static QR.
-6. Note: some apps limit `upi://` payments to personal UPI IDs to ₹2,000; ₹499 is under that.
+6. Note: some apps limit `upi://` payments to personal UPI IDs to ₹2,000; ₹799 is under that.
 
 ## 6. Approve a test payment
 1. Sign in with a second Google account, finish onboarding, go to `/pro`, pay (or note a
@@ -146,8 +146,8 @@ endpoint on Modal first, and falls back to the HF Space if Modal fails fast.
 2. The top bar shows *Payment under review*.
 3. Sign in with your admin email → `/admin/payments` → Pending tab shows the row with
    email, shop, phone, amount, ref, UTR and screenshot.
-4. Check your bank app for the ₹499.00 credit with that UTR → **Approve**. The user's banner
-   flips to approved in real time, the watermark disappears, credits rise by 60.
+4. Check your bank app for the ₹799.00 credit with that UTR → **Approve**. The user's banner
+   flips to approved in real time, the watermark disappears, credits rise by 40.
 5. Try **Reject** on another test row with a reason, and confirm the user sees it.
 
 ## 7. Later: Cashfree (Rail 2, built but off)
