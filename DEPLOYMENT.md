@@ -76,6 +76,19 @@ background and lighting and swaps only the garment (`src/lib/cfTryOn.ts`).
 - When the free allocation is used up, Workers AI errors and the app falls back to HF, then refunds
   the credit and switches to Instant Studio.
 
+## 3a-Pro. FASHN API for Pro users (paid, optional)
+Active Pro users' try-ons go to the FASHN API (`tryon-v1.6`, `src/lib/fashnApi.ts`) first; trial
+users never do. FASHN costs $0.075 per image, sold in 100-credit top-ups (minimum $7.50) that
+expire 12 months after purchase.
+1. Sign up at https://app.fashn.ai, buy credits at https://app.fashn.ai/billing (FASHN API tab),
+   and create a key at https://app.fashn.ai/api.
+2. `npx wrangler secret put FASHN_API_KEY` and paste the key. Never commit it.
+3. Optional: `FASHN_MIN_CREDITS` (default 3). Below this balance Pro users get the free model.
+
+If the key is missing, the balance is low, or FASHN errors or takes over 40 s, the request quietly
+continues with the free model above, so Pro users never see a FASHN error. `/admin/payments` shows
+Pro users, the images they can still make, the FASHN balance, and Buy credits / Usage buttons.
+
 ## 3b. Modal GPU try-on (optional, free monthly credits)
 `TRYON_PROVIDER=modal` (set in `wrangler.toml`) sends try-ons to your own FASHN VTON v1.5
 endpoint on Modal first, and falls back to the HF Space if Modal fails fast.
