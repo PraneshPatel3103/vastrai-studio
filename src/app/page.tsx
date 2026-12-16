@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Camera, Check, Clock, Film, IndianRupee, MessageCircle, ShieldCheck, Sparkles, Wand2, Zap } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import { Footer } from "@/components/Footer";
 import { business } from "@/config/business";
-import { getSignedInUserId } from "@/lib/supabase/server";
+import { LandingNotices, SignedIn, SignedOut } from "@/components/LandingAuth";
 import { publicEnv } from "@/lib/env";
 
-export const dynamic = "force-dynamic";
+// Pre-rendered at build time and served as a static file: no server rendering per visit.
+export const dynamic = "force-static";
 
 const P = business.pricing;
 /** AI try-on is hidden until its licensing is cleared; say so honestly. */
@@ -50,16 +50,7 @@ const FAQ = [
   },
 ];
 
-export default async function LandingPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const sp = await searchParams;
-  // If Supabase falls back to the Site URL (redirect not allow-listed), finish the login here anyway.
-  if (sp.code) redirect(`/auth/callback?code=${encodeURIComponent(sp.code)}&next=${encodeURIComponent(sp.next ?? "/studio")}`);
-  if (sp.error_description || sp.error) {
-    redirect(`/?auth_error=${encodeURIComponent((sp.error_description ?? sp.error ?? "").slice(0, 120))}`);
-  }
-  const user = await getSignedInUserId().catch(() => null);
-  const next = sp.next && sp.next.startsWith("/") ? sp.next : "/studio";
-
+export default function LandingPage() {
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-ink/85 backdrop-blur">
@@ -67,34 +58,24 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
           <span className="flex items-center gap-2 font-bold text-gold">
             <Sparkles className="h-5 w-5" /> {business.appName}
           </span>
-          {user ? (
+          <SignedIn>
             <Link href="/studio" className="btn-gold">
               Open Studio
             </Link>
-          ) : (
+          </SignedIn>
+          <SignedOut>
             <div className="flex items-center gap-2">
               <a href="#pricing" className="btn-ghost hidden sm:inline-flex">
                 ₹{P.proPassPriceInr} / {P.proPassDays} days
               </a>
-              <GoogleSignInButton next={next} label="Sign in" className="min-h-[40px] px-4 text-sm" />
+              <GoogleSignInButton nextFromUrl label="Sign in" className="min-h-[40px] px-4 text-sm" />
             </div>
-          )}
+          </SignedOut>
         </div>
       </header>
 
       <main>
-        {sp.login && !user && (
-          <div className="mx-auto mt-4 max-w-5xl px-4">
-            <p className="rounded-xl border border-gold/40 bg-gold/10 p-3 text-sm text-gold">Please sign in with Google to continue.</p>
-          </div>
-        )}
-        {sp.auth_error && (
-          <div className="mx-auto mt-4 max-w-5xl px-4">
-            <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-300">
-              Sign-in didn&apos;t complete. Please try again{sp.auth_error !== "1" ? ` (${sp.auth_error.slice(0, 120)})` : ""}.
-            </p>
-          </div>
-        )}
+        <LandingNotices />
 
         <section className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-10 md:grid-cols-2 md:py-16">
           <div>
@@ -106,13 +87,14 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
             </h1>
             <p className="mt-4 text-lg text-zinc-300">{business.tagline}</p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              {user ? (
+              <SignedIn>
                 <Link href="/studio" className="btn-gold min-h-[48px] px-6 text-base">
                   Open Studio
                 </Link>
-              ) : (
-                <GoogleSignInButton next={next} label="Start free with Google" />
-              )}
+              </SignedIn>
+              <SignedOut>
+                <GoogleSignInButton nextFromUrl label="Start free with Google" />
+              </SignedOut>
               <a href="#how" className="btn-ghost min-h-[48px] px-6 text-base">
                 See how it works
               </a>
@@ -189,13 +171,14 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
                 ))}
               </ul>
               <div className="mt-5">
-                {user ? (
+                <SignedIn>
                   <Link href="/pro" className="btn-gold w-full">
                     Go Pro
                   </Link>
-                ) : (
+                </SignedIn>
+                <SignedOut>
                   <GoogleSignInButton next="/pro" label="Sign in to go Pro" className="w-full" />
-                )}
+                </SignedOut>
               </div>
               <p className="mt-3 text-xs text-zinc-500">
                 AI credits are subject to a shared daily limit. See the{" "}
@@ -223,14 +206,14 @@ export default async function LandingPage({ searchParams }: { searchParams: Prom
           </div>
         </section>
 
-        {!user && (
+        <SignedOut>
           <section className="mx-auto max-w-5xl px-4 pb-16 text-center">
             <h2 className="text-2xl font-bold">Ready for better catalog photos?</h2>
             <div className="mt-5 flex justify-center">
-              <GoogleSignInButton next={next} label="Start free with Google" />
+              <GoogleSignInButton nextFromUrl label="Start free with Google" />
             </div>
           </section>
-        )}
+        </SignedOut>
       </main>
       <Footer />
     </>

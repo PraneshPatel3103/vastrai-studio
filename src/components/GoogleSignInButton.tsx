@@ -4,7 +4,18 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
-export function GoogleSignInButton({ next = "/studio", label = "Continue with Google", className = "" }: { next?: string; label?: string; className?: string }) {
+export function GoogleSignInButton({
+  next = "/studio",
+  nextFromUrl = false,
+  label = "Continue with Google",
+  className = "",
+}: {
+  next?: string;
+  /** Use the page's ?next= (e.g. "/?login=1&next=/history") when present. */
+  nextFromUrl?: boolean;
+  label?: string;
+  className?: string;
+}) {
   const [loading, setLoading] = useState(false);
   return (
     <button
@@ -12,7 +23,8 @@ export function GoogleSignInButton({ next = "/studio", label = "Continue with Go
       disabled={loading}
       onClick={async () => {
         setLoading(true);
-        const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/studio";
+        const wanted = (nextFromUrl && new URLSearchParams(window.location.search).get("next")) || next;
+        const safeNext = wanted.startsWith("/") && !wanted.startsWith("//") ? wanted : "/studio";
         // Load the Supabase client only when tapped, so the landing page ships ~90 KB less JS.
         const { getSupabaseBrowser } = await import("@/lib/supabase/client");
         const { error } = await getSupabaseBrowser().auth.signInWithOAuth({
