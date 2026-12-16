@@ -5,6 +5,7 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { Check, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { istDateTime } from "@/lib/plan";
+import { SignupStats } from "./SignupStats";
 
 type Tab = "pending" | "paid" | "rejected";
 
@@ -43,6 +44,7 @@ export function AdminPayments({ adminEmail }: { adminEmail: string }) {
   const [rejecting, setRejecting] = useState<Row | null>(null);
   const [reason, setReason] = useState(REASONS[0]);
   const [preview, setPreview] = useState<string | null>(null);
+  const [statsKey, setStatsKey] = useState(0);
 
   const load = useCallback(async (t: Tab) => {
     setLoading(true);
@@ -95,13 +97,18 @@ export function AdminPayments({ adminEmail }: { adminEmail: string }) {
             {pendingCount > 0 && <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-ink">{pendingCount}</span>}
           </span>
           <span className="ml-auto hidden text-xs text-zinc-500 sm:block">{adminEmail}</span>
-          <button className="btn-ghost !min-w-tap !px-2" onClick={() => load(tab)} aria-label="Refresh">
+          <button className="btn-ghost !min-w-tap !px-2" onClick={() => {
+              setStatsKey((k) => k + 1);
+              void load(tab);
+            }}
+            aria-label="Refresh">
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
         </div>
       </header>
 
       <main className="mx-auto max-w-5xl px-3 py-4">
+        <SignupStats reloadKey={statsKey} />
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-card p-1">
           {TABS.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)} className={`btn ${tab === t.id ? "bg-gold text-ink" : "text-zinc-300"}`}>
