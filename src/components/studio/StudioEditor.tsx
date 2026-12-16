@@ -29,6 +29,7 @@ import {
   defaultTransform,
   formatPrice,
   loadImage,
+  ensureCanvasFonts,
   renderCatalog,
   type Scene,
   type SubjectTransform,
@@ -170,19 +171,44 @@ export function StudioEditor() {
   };
 
   // ---------- Step 1: preload bg-removal model with progress ----------
+  // The cut-out model is ~55 MB. Downloading it the moment the page opens fights the page's own
+  // JS, fonts and images for a phone's bandwidth, so it starts once the page has finished loading
+  // and the browser is idle, or right away when the seller picks a photo, whichever comes first.
+  // The service worker caches the files it downloads, so it is a one-time download.
+  const startEngineRef = useRef<() => void>(() => undefined);
   useEffect(() => {
+    let started = false;
+    let cancelled = false;
     const onProgress = (progress: number, label: string) =>
       setEngine((e) => ({ ...e, progress, label, ready: progress >= 1 }));
-    preloadBgRemoval(onProgress)
-      .then(() => {
-        setEngine({ progress: 1, label: "Ready", ready: true });
-        navigator.serviceWorker?.controller?.postMessage({ type: "PRECACHE_BG_MODEL" });
-      })
-      .catch((e) => {
-        console.error(e);
-        setEngine((s) => ({ ...s, error: "Could not load the cut-out engine. Check your connection and reload." }));
-      });
-    return () => unsubscribeBgProgress(onProgress);
+    const start = () => {
+      if (started || cancelled) return;
+      started = true;
+      preloadBgRemoval(onProgress)
+        .then(() => setEngine({ progress: 1, label: "Ready", ready: true }))
+        .catch((e) => {
+          console.error(e);
+          setEngine((s) => ({ ...s, error: "Could not load the cut-out engine. Check your connection and reload." }));
+        });
+    };
+    startEngineRef.current = start;
+
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      if ("requestIdleCallback" in window) idleId = window.requestIdleCallback(start, { timeout: 3000 });
+      else timerId = setTimeout(start, 1500);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timerId !== undefined) clearTimeout(timerId);
+      unsubscribeBgProgress(onProgress);
+    };
   }, []);
 
   const refreshAiStatus = useCallback(async () => {
@@ -201,6 +227,7 @@ export function StudioEditor() {
   // ---------- Step 1: upload / camera ----------
   const onFile = async (file: File | undefined | null) => {
     if (!file) return;
+    startEngineRef.current();
     if (!file.type.startsWith("image/") && !/\.(heic|heif)$/i.test(file.name)) {
       toast.error("Please choose a photo.");
       return;
@@ -413,6 +440,7 @@ export function StudioEditor() {
     if (!subject) return;
     setBusy("image");
     try {
+      await ensureCanvasFonts(scene);
       const canvas = renderFull();
       const blob = await canvasToBlob(canvas, "image/jpeg", 0.92);
       downloadBlob(blob, `${fileBase()}.jpg`);
@@ -429,6 +457,7 @@ export function StudioEditor() {
     if (!subject) return;
     setBusy("share");
     try {
+      await ensureCanvasFonts(scene);
       const canvas = renderFull();
       const useReel = reel && !reel.isWebm;
       const blob = useReel ? reel.blob : await canvasToBlob(canvas, "image/jpeg", 0.92);

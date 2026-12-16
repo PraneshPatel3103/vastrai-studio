@@ -53,9 +53,11 @@ export function ProCheckout() {
     }
   }, []);
 
+  // Create the order once a profile is known (not again every time the profile refreshes).
+  const hasProfile = !!profile;
   useEffect(() => {
-    if (!loading && profile) void createOrder();
-  }, [loading, profile, createOrder]);
+    if (!loading && hasProfile) void createOrder();
+  }, [loading, hasProfile, createOrder]);
 
   // Cashfree return URL: verify server-side (never trust the client).
   useEffect(() => {

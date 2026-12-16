@@ -6,8 +6,11 @@ import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { business } from "@/config/business";
 import { publicEnv } from "@/lib/env";
 
-const noto = Noto_Sans({ subsets: ["latin", "devanagari"], weight: ["400", "500", "600", "700", "800"], variable: "--font-noto", display: "swap" });
-const notoGu = Noto_Sans_Gujarati({ subsets: ["gujarati"], weight: ["400", "600", "700"], variable: "--font-noto-gu", display: "swap" });
+// Only the Latin file is preloaded. Devanagari and Gujarati files are still declared
+// (unicode-range), so phones download them only when that script is actually on screen,
+// and catalog exports wait for them (see ensureCanvasFonts).
+const noto = Noto_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-noto", display: "swap" });
+const notoGu = Noto_Sans_Gujarati({ subsets: ["gujarati"], weight: ["400", "600", "700"], variable: "--font-noto-gu", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.siteUrl),

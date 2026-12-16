@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Clock, Crown, Hourglass, Images, LogOut, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
-import { useProfile } from "@/components/ProfileProvider";
+import { PROFILE_CACHE_KEY, useProfile } from "@/components/ProfileProvider";
 import { formatCountdown, formatShortDate } from "@/lib/plan";
 import { business } from "@/config/business";
 import { publicEnv } from "@/lib/env";
@@ -80,6 +80,7 @@ export function TopBar() {
           aria-label="Sign out"
           title="Sign out"
           onClick={async () => {
+            localStorage.removeItem(PROFILE_CACHE_KEY);
             await getSupabaseBrowser().auth.signOut().catch(() => undefined);
             window.location.href = "/";
           }}
