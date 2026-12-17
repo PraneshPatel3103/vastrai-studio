@@ -111,8 +111,8 @@ export function AdminPayments({ adminEmail }: { adminEmail: string }) {
       </header>
 
       <main className="mx-auto max-w-5xl px-3 py-4">
-        <SignupStats reloadKey={statsKey} />
         <FashnCredits reloadKey={statsKey} />
+        <SignupStats reloadKey={statsKey} />
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-card p-1">
           {TABS.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)} className={`btn ${tab === t.id ? "bg-gold text-ink" : "text-zinc-300"}`}>

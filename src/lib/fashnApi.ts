@@ -27,6 +27,24 @@ export function fashnMinCredits(): number {
   return Number.isFinite(n) && n >= 0 ? n : 3;
 }
 
+/** Warn the admin to top up once the balance falls to this many credits (or can't cover Pro users). */
+export function fashnAlertCredits(): number {
+  const n = Number.parseInt(process.env.FASHN_ALERT_CREDITS ?? "30", 10);
+  return Number.isFinite(n) && n >= 0 ? n : 30;
+}
+
+/**
+ * ok       — enough for every Pro user's remaining images and above the alert level.
+ * low      — top up soon: below the alert level, or can't cover Pro users' remaining images.
+ * critical — below FASHN_MIN_CREDITS (or unreadable/no key): Pro users are on the free model now.
+ */
+export type FashnAlert = "ok" | "low" | "critical";
+export function fashnAlertLevel(balance: number | null, creditsNeeded: number): FashnAlert {
+  if (balance === null || balance < fashnMinCredits()) return "critical";
+  if (balance <= fashnAlertCredits() || balance < creditsNeeded) return "low";
+  return "ok";
+}
+
 export interface FashnCredits {
   total: number;
   subscription: number;

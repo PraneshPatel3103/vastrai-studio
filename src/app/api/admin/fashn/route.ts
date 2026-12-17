@@ -5,6 +5,8 @@ import {
   FASHN_BILLING_URL,
   FASHN_USAGE_URL,
   FASHN_USD_PER_CREDIT,
+  fashnAlertCredits,
+  fashnAlertLevel,
   fashnConfigured,
   fashnMinCredits,
   getFashnCredits,
@@ -43,15 +45,21 @@ export async function GET() {
     }
   }
 
-  const shortfall = balance === null ? creditsNeeded : Math.max(0, creditsNeeded - balance);
+  const alertCredits = fashnAlertCredits();
+  const alert = fashnAlertLevel(balance, creditsNeeded);
+  // Enough to cover every Pro user's remaining images and stay above the alert level.
+  const target = Math.max(creditsNeeded, alertCredits + 1);
+  const shortfall = balance === null ? target : Math.max(0, target - balance);
   // FASHN sells credits in blocks of 100.
-  const topUpCredits = Math.ceil(shortfall / 100) * 100;
+  const topUpCredits = shortfall > 0 ? Math.max(100, Math.ceil(shortfall / 100) * 100) : 0;
 
   return json({
     configured,
     balance,
     balanceError,
     minCredits: fashnMinCredits(),
+    alertCredits,
+    alert,
     activePro,
     approvedLast30: approved.count ?? 0,
     creditsNeeded,

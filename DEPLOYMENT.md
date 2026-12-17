@@ -84,6 +84,10 @@ expire 12 months after purchase.
    and create a key at https://app.fashn.ai/api.
 2. `npx wrangler secret put FASHN_API_KEY` and paste the key. Never commit it.
 3. Optional: `FASHN_MIN_CREDITS` (default 3). Below this balance Pro users get the free model.
+4. Optional: `FASHN_ALERT_CREDITS` (default 30). At or below this balance, or when the balance can't
+   cover the images current Pro users can still make, `/admin/payments` shows a top-up warning
+   (and a toast after each approval) with how many credits to buy. For hands-off refills, turn on
+   auto top-up in FASHN billing (threshold about 30% of the purchase amount).
 
 If the key is missing, the balance is low, or FASHN errors or takes over 40 s, the request quietly
 continues with the free model above, so Pro users never see a FASHN error. `/admin/payments` shows
