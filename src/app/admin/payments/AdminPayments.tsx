@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Check, ExternalLink, Loader2, RefreshCw, ShieldCheck, X } from "lucide-react";
 import { istDateTime } from "@/lib/plan";
 import { SignupStats } from "./SignupStats";
+import { FashnCredits } from "./FashnCredits";
 import { business } from "@/config/business";
 
 type Tab = "pending" | "paid" | "rejected";
@@ -78,6 +79,7 @@ export function AdminPayments({ adminEmail }: { adminEmail: string }) {
       if (!res.ok) throw new Error(data.error);
       toast.success(action === "approve" ? `Approved ${row.orderId} — Pro active` : `Rejected ${row.orderId}`);
       setRejecting(null);
+      if (action === "approve") setStatsKey((k) => k + 1);
       await load(tab);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Action failed");
@@ -109,6 +111,7 @@ export function AdminPayments({ adminEmail }: { adminEmail: string }) {
       </header>
 
       <main className="mx-auto max-w-5xl px-3 py-4">
+        <FashnCredits reloadKey={statsKey} />
         <SignupStats reloadKey={statsKey} />
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-card p-1">
           {TABS.map((t) => (

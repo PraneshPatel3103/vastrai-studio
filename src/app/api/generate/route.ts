@@ -18,7 +18,7 @@ const MESSAGES: Record<string, string> = {
 /**
  * Mode A — AI Model Try-On.
  * verify auth → effective plan → decrement_credit_safe (cap + credits, atomic)
- * → Workers AI / Modal GPU / HF Space (TRYON_PROVIDER, 90 s budget) → upload result + insert generation; on any HF failure → refund_credit.
+ * → FASHN API (active Pro only, if funded) → Workers AI / Modal GPU / HF Space (TRYON_PROVIDER, 90 s budget) → upload result + insert generation; on any HF failure → refund_credit.
  */
 export async function POST(req: Request) {
   if (!publicEnv.enableAiTryOn) {
@@ -73,7 +73,14 @@ export async function POST(req: Request) {
 
   let result: { bytes: ArrayBuffer; contentType: string };
   try {
-    result = await generateTryOn({ person, garment, garmentRef: refs[0], personRef: refs[1], category });
+    result = await generateTryOn({
+      person,
+      garment,
+      garmentRef: refs[0],
+      personRef: refs[1],
+      category,
+      pro: plan === "active_pro",
+    });
   } catch (e) {
     await admin.rpc("refund_credit", { p_user_id: userId });
     const kind = e instanceof HfError ? e.kind : "upstream";
